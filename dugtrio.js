@@ -13,14 +13,32 @@ const RAD = Math.PI / 180;
 // Motion blur: fainter copies that fill in the turn between one frame and the next.
 // Without it, parts this fast seem to flicker and even run backwards. [how far back, opacity]
 const BLUR = [[0.25, 0.4], [0.5, 0.28], [0.75, 0.16]];
-const INTAKE = ['intake', 'iRoll', 'iNoodle', 'iDrop', 'iFlaps', ...BLUR.flatMap((_, i) => [`iFlapsBlur${i}`, `iRollBlur${i}`]), 'iJack', 'iMotor', 'iBelt', 'iBelt2', 'iChain', 'transfer'];
+const INTAKE = ['intake', 'iRoll', 'iNoodle', 'iDrop', 'iFlaps', ...BLUR.flatMap((_, i) => [`iFlapsBlur${i}`, `iRollBlur${i}`]), 'iJack', 'iMotor', 'iBelt', 'iBelt2', 'iChain', 'transfer', 'lift', 'eCrank', 'eRod', 'eIdle'];
+const LIFT = ['transfer', 'lift', 'eCrank', 'eRod', 'eIdle'], NOODLES = ['iNoodle', 'iFlaps'];
+const KICKERS = ['kArm', 'kMid', 'kScoop'];
+const TURRET = ['turret', 'gPin', 'gA', 'gB', 'gC', 'shooter', 'sCup', 'sWheel', 'sBelts', 'sM1', 'sM2', 'sHood', 'sPin', 'sGear', ...KICKERS];
 const TILT = ['tilt', 'tCover', 'tPlate', 'tBrackets', 'tA', 'tB', 'tC', 'tD', 'tArm'];
 const DRIVE = ['wheels', 'dLA', 'dLB', 'dLC', 'dRA', 'dRB', 'dRC', 'mLA', 'mLC', 'mRA', 'mRC', 'dBelts'];
+
+// The turret, in degrees from the way the CAD shows it: square to the robot, and aimed to fire
+const SQUARE = 30, AIM = -20, FIRE = ['kick', 0, 85, 5.9, 6.15];
 
 const VIEWS = {
   home: { cam: [-735, 690, 1175], at: [45, 128, 170] },
   turret: {
-    label: 'Turret & Shooters', parts: ['turret', 'shooter'], cam: [-460, 700, 980], at: [45, 190, 170], steps: [],
+    label: 'Turret & Shooters', parts: [...TURRET, ...NOODLES], cam: [-460, 700, 980], at: [45, 190, 170],
+    // Snap back to 0, load from below, take the balls off the elevator, aim, set the hoods, fire
+    steps: [
+      ['yaw', -90, SQUARE, 0.2, 1.2], ['flat', 1, 1, 0, 0.1], ['kick', -26, 0, 3, 3.35], ['lift', 0, 1, 1.9, 2.9],
+      ['lift', 1, 0, 3.5, 4.1], ['yaw', SQUARE, AIM, 4.35, 4.85], ['hood', -20, -20, 0, 0.1], ['hood', -20, 2, 4.8, 5.15], ['hood', 2, -2, 5.2, 5.45],
+      FIRE, ['kick', 85, -26, 6.5, 6.9],
+    ], end: 8.6, spinFrom: 3.6, spinTo: 7, speed: 1500,
+    clear: { sCup: [-0.5, 6.9, 0.1], transfer: [2.5, 4.3, 0.05], turret: [2.5, 4.3, 0.08] }, closeUp: 4.3, reveal: [[1.2, LIFT], [4.45, 'all']],
+    follow: true, focus: [
+      [-9, ['turret'], [-0.5, 0.6, 0.72], 4], [1.3, ['turret', 'lift'], [-0.86, 0.16, 0.5], 3.5],
+      [2.7, ['bars'], [-0.88, -0.14, -0.46], 4.5], [4.3, ['turret'], [-0.6, 0.4, 0.7], 4],
+      [5.5, ['frame', 'turret', 'bars'], [-0.5, 0.01, 0.86], 3.5],
+    ],
     on: 'shooter', anchor: [45, 350, 200], tag: [170, -90], small: [40, -110],
   },
   intake: {
@@ -80,7 +98,7 @@ class Loop {
 }
 
 // HTD timing belt with its rounded teeth: 5M or 3M
-const HTD = { 5: { line: 0.57, tooth: 2.06, back: 1.17 }, 3: { line: 0.38, tooth: 1.17, back: 0.85 } };
+const HTD = { 2: { line: 0.25, tooth: 0.75, back: 0.63 }, 5: { line: 0.57, tooth: 2.06, back: 1.17 }, 3: { line: 0.38, tooth: 1.17, back: 0.85 } };
 class HTDBelt extends Loop {
   constructor(pitch, wheels, x0, x1) {
     super(wheels.map(([c, teeth, s = 1]) => [c, s > 0 ? teeth * pitch / 2 / Math.PI : teeth + HTD[pitch].back, s]));
@@ -265,6 +283,9 @@ const PATHS = [
    the end. They push the floor away until the robot leans back on its rear wheels. The arms stop
    just past straight down, so the weight holds them there with the power off. */
 const GEARS = { tA: [186.6, -47, 8], tB: [156.3, -36.6, -8], tC: [134.7, -47.1, 4], tD: [113.2, -36.6, -2], tArm: [91.6, -47.1, 1] };
+const box = (...v) => new T.Box3(new T.Vector3(...v.slice(0, 3)), new T.Vector3(...v.slice(3)));
+const NEAR_KICKER = box(-150, 110, 50, -40, 285, 250), SKY = box(0, 0, 0, 440, 800, 300), CORE = box(40, 90, 160, 50, 100, 170);
+const ORANGE = new T.MeshBasicMaterial({ color: 0xe5762f }).color;
 const GLINT = new T.MeshBasicMaterial({ color: 0xb4c2d2 }).color;
 const SWING = 82, FLOOR = -80, WHEEL = 36.08;      // degrees; floor height; wheel radius
 const tipped = deg => {                            // the robot's lean, in degrees, with the arms at `deg`
@@ -276,6 +297,35 @@ const tipped = deg => {                            // the robot's lean, in degre
   for (let i = 0; i < 24; i++) { const q = (lo + hi) / 2; if (rz * Math.sin(q * RAD) + ry * Math.cos(q * RAD) < need) lo = q; else hi = q; }
   return lo;
 };
+
+/* Turret and shooters. Heights and depths are (z, y) with the turret square to the robot. The
+   three flywheels share one axle, the hoods swing about it, and each kicker is a virtual four-bar:
+   its scoop moves in an arc without tipping. */
+const CENTRE = [45, 171], FLYWHEEL = [74.5, 256], HOOD_PIN = [285.5, 304.7], HOOD_SERVO = [303, 290], HOOD_RATIO = 9.2;
+const KICK = { arm: [83, 194], mid: [87.2, 181.6], scoop: [92.2, 166.3] };
+const MOTORS = { sM1: [19.7, 274], sM2: [4.8, 238] };
+const RISE = 120, BAY = 140;                       // elevator travel; spacing of the shooters
+const CRANK = [68.9, -39.6], ELBOW = [-51.05, -49.05], WRIST = [44.85, 21.35];   // elevator linkage, (x, y)
+const SPEED = 2800, SLOW = SPEED / 6500;           // a 6.5 m/s shot, slowed down so you can follow it
+const smooth = q => { q = Math.min(1, Math.max(0, q)); return q * q * (3 - 2 * q); };
+// Height of a ball resting on its scoop, with the kicker at `deg`
+const perch = deg => {
+  const a = Math.atan2(KICK.scoop[1] - KICK.arm[1], KICK.scoop[0] - KICK.arm[0]), l = Math.hypot(KICK.scoop[0] - KICK.arm[0], KICK.scoop[1] - KICK.arm[1]);
+  const z = 129 + l * (Math.cos(a + deg * RAD) - Math.cos(a)) - CENTRE[1], y = 167 + l * (Math.sin(a + deg * RAD) - Math.sin(a));
+  return y + Math.sqrt(Math.max(0, RADIUS ** 2 - z * z));
+};
+const NIP = 240;                                   // the flywheel takes the ball at this height
+const LAUNCH = (() => {                            // and that is this far into the sequence
+  const [, a, b, t0, t1] = FIRE;
+  for (let q = 0; q < 1; q += 0.005) if (perch(a + (b - a) * (q < 0.5 ? 4 * q ** 3 : 1 - (2 - 2 * q) ** 3 / 2)) >= NIP) return t0 + (t1 - t0) * q;
+  return t1;
+})();
+const swivel = ([x, z], deg) => new T.Matrix4().makeTranslation(x, 0, z)
+  .multiply(new T.Matrix4().makeRotationY(deg * RAD)).multiply(new T.Matrix4().makeTranslation(-x, 0, -z));
+// Moves a rod lying in the robot's x-y plane from a-b to c-d
+const swing = (a, b, c, d) => new T.Matrix4().makeTranslation(c[0], c[1], 0)
+  .multiply(new T.Matrix4().makeRotationZ(Math.atan2(d[1] - c[1], d[0] - c[0]) - Math.atan2(b[1] - a[1], b[0] - a[0])))
+  .multiply(new T.Matrix4().makeTranslation(-a[0], -a[1], 0));
 
 const spin = ([z, y], deg) => new T.Matrix4().makeTranslation(0, y, z)
   .multiply(new T.Matrix4().makeRotationX(deg * RAD)).multiply(new T.Matrix4().makeTranslation(0, -y, -z));
@@ -322,6 +372,8 @@ class DugtrioViewer extends RobotViewer {
     const jack = nudge(5.06, this.feed.phase(0), 30);
     this.chain.seat(0, 35.39 + jack);
     Object.assign(this.set, { iJack: jack, iMotor: nudge(20.78, this.chain.phase(1), 10), iRoll: nudge(-3.93, this.nose.phase(0), 24) });
+    // Flywheels: a 2 mm belt from each motor
+    this.shotBelts = [[MOTORS.sM2, -99], [MOTORS.sM1, 40.5], [MOTORS.sM2, 100]].map(([m, u]) => new HTDBelt(2, [[m, 32], [FLYWHEEL, 20]], CENTRE[0] + u - 4.5, CENTRE[0] + u + 4.5));
     this.flaps = new Noodles(NOODLE);
     const flaps = part('iFlaps', [this.flaps], new T.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.75 }));
     flaps.children[0].userData.noShadow = true;    // sweeping shadows flicker over the balls
@@ -338,7 +390,7 @@ class DugtrioViewer extends RobotViewer {
       lines.forEach(o => o.removeFromParent());
       return g;
     });
-    return [flaps, ...blurs, ...rolls, part('dBelts', this.driveBelts.map(b => b[0]), rubber), part('iBelt', [this.feed], rubber), part('iBelt2', [this.nose], rubber), part('iChain', [this.chain], steel)];
+    return [flaps, ...blurs, ...rolls, part('sBelts', this.shotBelts, rubber), part('dBelts', this.driveBelts.map(b => b[0]), rubber), part('iBelt', [this.feed], rubber), part('iBelt2', [this.nose], rubber), part('iChain', [this.chain], steel)];
   }
 
   start(model) {
@@ -358,6 +410,8 @@ class DugtrioViewer extends RobotViewer {
     this.ground.renderOrder = -1;
     this.ground.visible = false;
     scene.add(this.ground);
+    // An empty box: tells the following camera to leave room for the shot
+    this.bars = { userData: {}, matrix: new T.Matrix4() };
     const holes = [];
     for (let i = 0; i < 26; i++) {                 // evenly spread over the ball
       const y = 1 - (i + 0.5) / 13, r = Math.sqrt(1 - y * y), a = i * 2.39996;
@@ -407,7 +461,7 @@ class DugtrioViewer extends RobotViewer {
       for (const a of ['A', 'B', 'C']) m[`d${k}${a}`] = spin(AXLE[a], drive - set[`d${k}${a}`]);
       for (const a of ['A', 'C']) m[`m${k}${a}`] = spin(MOTOR[a], drive * 30 / 18 - set[`m${k}${a}`]);
     }
-    const noodle = feed, jack = noodle * 33 / 30;
+    const noodle = feed + this.state.flat * 22.1, jack = noodle * 33 / 30;
     this.roll();
     // The front roller hangs from the noodle shaft and lifts just enough to let a ball under
     const lift = spin(NOODLE, -this.lift);
@@ -417,8 +471,8 @@ class DugtrioViewer extends RobotViewer {
     m.iRoll = lift.clone().multiply(spin(ROLL, noodle * 30 / 24 - set.iRoll));
     m.iDrop = m.iBelt2 = lift;
     if (this.ranDrive !== drive) { this.ranDrive = drive; for (const [b, per] of this.driveBelts) b.run(-drive / 360 * per); }
-    if (this.ranFeed !== feed) {
-      this.ranFeed = feed;
+    if (this.ranFeed !== noodle) {
+      this.ranFeed = noodle;
       this.feed.run(-noodle / 360 * 99);
       this.nose.run(-noodle / 360 * 90);
       this.chain.run(-jack * RAD * 12.94);
@@ -433,6 +487,7 @@ class DugtrioViewer extends RobotViewer {
       this.blurs[i].run(a, balls, false);
       m[name] = lift.clone().multiply(spin(ROLL, a * 30 / 24 - set.iRoll));
     });
+    this.aim(m, view === 'turret' ? turn : 0);
     const { tip, floor } = this.state, arms = tip * SWING, lean = tipped(arms);
     for (const k in GEARS) m[k] = spin(GEARS[k], arms * GEARS[k][2]);
     // Leaning, the robot rides on its rear wheels, which sit 2 mm above the floor when level
@@ -448,10 +503,85 @@ class DugtrioViewer extends RobotViewer {
     this.dirty = true;
   }
 
+  // Everything on the turret, and the elevator under it
+  aim(m, turn) {
+    const { yaw, lift, hood, kick } = this.state;
+    const face = swivel(CENTRE, yaw - SQUARE), square = swivel(CENTRE, SQUARE);
+    // CAD position -> square to the robot -> turn on its own axle -> face the target
+    const on = (...own) => own.reduce((a, b) => a.multiply(b), face.clone()).multiply(square);
+    m.shooter = m.sCup = on();
+    m.sBelts = face;
+    m.sWheel = on(spin(FLYWHEEL, -turn));
+    for (const k in MOTORS) m[k] = on(spin(MOTORS[k], -turn * 20 / 32));
+    m.sHood = on(spin(FLYWHEEL, -hood));
+    m.sPin = on(spin(HOOD_PIN, hood * HOOD_RATIO));
+    m.sGear = on(spin(HOOD_SERVO, -hood * HOOD_RATIO));
+    m.kArm = on(spin(KICK.arm, -kick));
+    m.kMid = on(spin(KICK.arm, -kick), spin(KICK.mid, -kick));
+    m.kScoop = on(spin(KICK.arm, -kick), spin(KICK.scoop, kick));
+    // The kickers work in the dark under the turret, so they light up while they do
+    const t = this.view === 'turret' && this.anim ? this.anim.t : -9, lit = smooth((t - 2.3) / 0.4) * (1 - smooth((t - 6.9) / 0.4));
+    if (this.lit !== lit) {
+      this.lit = lit;
+      for (const k of KICKERS) for (const q of this.parts[k].userData.mats) {
+        if (!q.emissive) continue;
+        q.userData.own ||= q.color.clone();
+        q.color.copy(q.userData.own).lerp(ORANGE, lit);
+        q.emissive.copy(ORANGE).multiplyScalar(lit * 0.4);
+      }
+    }
+    // Two servo stages: 60 to 20 teeth, then 35 to the ring's 212
+    m.gPin = swivel([219.5, -4], -yaw * 212 / 35);
+    for (const [k, at] of [['gA', [193, -22]], ['gB', [199, -28]], ['gC', [238, 22]]]) m[k] = swivel(at, yaw * 212 / 35 * 20 / 60);
+    if (this.ranShot !== turn) { this.ranShot = turn; for (const b of this.shotBelts) b.run(turn / 360 * 40); }
+    // Elevator: a crank and a rod push it up its rails
+    const up = lift * RISE, top = [WRIST[0], WRIST[1] + up], dx = top[0] - CRANK[0], dy = top[1] - CRANK[1], d = Math.hypot(dx, dy);
+    const a = Math.hypot(ELBOW[0] - CRANK[0], ELBOW[1] - CRANK[1]), b = Math.hypot(ELBOW[0] - WRIST[0], ELBOW[1] - WRIST[1]);
+    const q = Math.atan2(dy, dx) + Math.acos(Math.min(1, (a * a + d * d - b * b) / (2 * a * d)));
+    const elbow = [CRANK[0] + a * Math.cos(q), CRANK[1] + a * Math.sin(q)];
+    m.lift = new T.Matrix4().makeTranslation(0, up, 0);
+    m.eCrank = swing(CRANK, ELBOW, CRANK, elbow);
+    m.eRod = swing(ELBOW, WRIST, elbow, top);
+    const back = Math.atan2(ELBOW[1] - CRANK[1], ELBOW[0] - CRANK[0]) - q;     // the second gear turns the other way
+    m.eIdle = swing([107.3, -39.6], [108.3, -39.6], [107.3, -39.6], [107.3 + Math.cos(back), -39.6 + Math.sin(back)]);
+    this.bars.userData.box = this.view !== 'turret' ? CORE : this.anim && this.anim.t < 4.3 ? NEAR_KICKER : SKY;
+  }
+
+  // Loaded in the elevator, handed to the kickers, then fired
+  shoot() {
+    const t = this.anim ? this.anim.t : VIEWS.turret.end, { yaw, lift, kick, hood } = this.state;
+    const face = swivel(CENTRE, yaw - SQUARE), grow = smooth((t - 1.15) / 0.35) * (1 - smooth((t - 8.1) / 0.4));
+    this.balls.forEach(({ ball, trail, path, turns }, i) => {
+      trail.visible = false;
+      ball.visible = grow > 0;
+      if (!ball.visible) return;
+      const last = path.length - 3, side = [-1, 1, 0][i], got = t > 2.9 ? 1 : smooth(lift * 1.4 - 0.4);
+      const p = new T.Vector3(path[last], path[last + 1] + lift * RISE, path[last + 2]);
+      if (t > 3) p.y = Math.max(p.y, Math.min(NIP, perch(kick)));
+      p.x += (CENTRE[0] + side * BAY - p.x) * got;
+      p.z += (CENTRE[1] - p.z) * got;
+      let roll = 0;
+      if (t > LAUNCH) {
+        // Rolled up between flywheel and hood, then off the hood's tip into free flight
+        const s = (t - LAUNCH) * SPEED, from = Math.atan2(NIP - FLYWHEEL[1], CENTRE[1] - FLYWHEEL[0]), to = (51.5 + hood) * RAD, r = 97;
+        const arc = (to - from) * r, a = from + Math.min(s, arc) / r, free = Math.max(0, s - arc) / SPEED;
+        p.z = FLYWHEEL[0] + r * Math.cos(a) - SPEED * Math.sin(a) * free;
+        p.y = FLYWHEEL[1] + r * Math.sin(a) + SPEED * Math.cos(a) * free - 4900 * SLOW * SLOW * free * free;
+        roll = s / RADIUS;
+      }
+      ball.position.copy(p).applyMatrix4(face);
+      ball.quaternion.setFromAxisAngle(new T.Vector3(0, 1, 0), (yaw - SQUARE) * RAD)
+        .multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), roll)).multiply(turns.at(-1));
+      ball.scale.setScalar(grow);
+    });
+  }
+
   // Put the balls where they are at this moment, and find how far they lift the roller
   roll() {
     const on = this.view === 'intake', t = this.anim ? this.anim.t : VIEWS.intake.end;
     let up = 0;
+    this.lift = 0;
+    if (this.view === 'turret') return this.shoot();
     this.balls.forEach(({ ball, trail, path, turns, far, seg }, i) => {
       const grow = on ? Math.min(1, Math.max(0, (t - ENTER[i] + 0.35) / 0.3)) : 0;
       ball.visible = grow > 0;

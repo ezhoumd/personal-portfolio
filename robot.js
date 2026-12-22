@@ -173,7 +173,7 @@ const HOLD = 1.25;           // zoomed in past this, the camera stays where the 
 const LEAD = 0.8;            // seconds to reach a sequence's starting pose
 const REST_POSE = {
   lift: 0, reach: 0, yaw: 0, bend: 0, wrist: 0, roll: 0, claw: 0, slides: 0, clap: 0, latch: 0, grab: 0, pto: 0, bar: 0, plumb: 0, pull: 0,
-  tip: 0, floor: 0, glint: 0,   // Dugtrio's endgame
+  tip: 0, floor: 0, glint: 0, flat: 0, hood: 0, kick: 0,   // Dugtrio's endgame and shooters
 };
 
 // Drive belts, built here because the CAD's are single solids: a toothed loop
