@@ -2288,3 +2288,19 @@ cad-viewer:fullscreen .cad-stage { flex: 1; aspect-ratio: auto; }
   .project-figure--wide img { width: 760px; max-width: none; }
   .project-figure--wide figcaption { position: sticky; left: 0; }
 }
+
+/* Above a wide figure: stats two by two, so they end level with the intro */
+@media (min-width: 901px) {
+  .project-layout--wide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6); align-items: center; }
+  .project-layout--wide .project-side { position: static; }
+  .project-layout--wide .side-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 var(--s5);
+    padding: var(--s3) var(--s5);
+  }
+  .project-layout--wide .mstat { padding: var(--s3) 0; }
+  .project-layout--wide .mstat:nth-last-child(-n+2) { border-bottom: 0; }
+  .project-layout--wide .mstat-value { font-size: 1.25rem; line-height: 1.2; }
+}
+.project-layout + .project-figure--wide { margin-top: var(--s5); }

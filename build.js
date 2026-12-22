@@ -16,7 +16,7 @@ const path = require('path');
 const PROJECTS = require('./projects.js');
 
 const SITE = 'Ethan Zhou';
-const CSS_VERSION = 53;
+const CSS_VERSION = 54;
 
 const esc = s => String(s).replace(/[&<>"]/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -154,7 +154,7 @@ function page(p) {
           <span>This write-up is still being built out &mdash; more detail, photos, and files coming soon.</span>
         </div>` : ''}
 ${p.hero === false ? '' : cad}
-        <div class="project-layout${beside ? ' project-layout--figure' : hasSide ? '' : ' project-layout--single'}">
+        <div class="project-layout${beside ? ' project-layout--figure' : p.figure ? ' project-layout--wide' : hasSide ? '' : ' project-layout--single'}">
 
           <div class="project-main">
             <div class="modal-tags">
