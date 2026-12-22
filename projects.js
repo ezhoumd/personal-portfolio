@@ -76,7 +76,7 @@ const PROJECTS = [
     blurb: 'FTC robot built around a 360°+ turret, coaxial belt-driven linear rails on a pivot, and a differential claw — 10 degrees of freedom in all.',
     title: 'David',
     year: '2023–24',
-    meta: 'FTC CENTERSTAGE · Team 6417 Blu Cru',
+    meta: 'FTC CENTERSTAGE',
     cats: ['mechatronics', 'controls', 'mechanical'],
     tags: [['Mechatronics','mechatronics'], ['Controls','controls']],
     img: '',
