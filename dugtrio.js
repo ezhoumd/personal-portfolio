@@ -37,7 +37,7 @@ const VIEWS = {
         ['hood', -20, -20, 0, 0.1], ['hood', -20, 2, 4.8, 5.15], ['hood', 2, -2, 5.2, 5.45], FIRE, ['kick', 100, -26, 6.5, 6.9],
       ].map(([p, a, b, t0, t1]) => [p, a, b, t0 + INTRO, t1 + INTRO]),
     ], end: 9.5, spinFrom: -9, speed: 430,
-    clear: { sCup: [-0.5, 7.8, 0.1], transfer: [2.8, 5.2, 0], turret: [-0.5, 5.2, 0.12, false], gBox: [-0.5, 5.2, 0.12, false] },
+    clear: { sCup: [2.5, 7.8, 0.1], transfer: [2.8, 5.2, 0], turret: [-0.5, 5.2, 0.12, false], gBox: [-0.5, 5.2, 0.12, false] },
     closeUp: 5.2, reveal: [[2.1, LIFT], [5.35, 'all']],
     follow: true, focus: [
       [-9, ['bars'], [0.66, 0.5, -0.56], 5], [2, ['turret'], [-0.55, 0.5, -0.67], 4.5], [2.35, ['turret', 'lift'], [-0.86, 0.16, 0.5], 4],
