@@ -511,6 +511,7 @@ export class RobotViewer extends HTMLElement {
     const fadeable = shader => {
       shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', 'gl_FragColor = vec4(outgoingLight, diffuseColor.a);');
     };
+    const veils = {};
     for (const node of [...model.children, ...this.build()]) {
       const g = this.parts[node.name] = new T.Group();
       g.matrixAutoUpdate = false;
@@ -522,6 +523,7 @@ export class RobotViewer extends HTMLElement {
           // Bright gear edges. Drawn with the solids, so they still show through a clear cover
           o.material = new T.LineBasicMaterial({ color: 0x0a1626 });
           (this.glints ||= []).push(o.material);
+          (g.userData.glints ||= []).push(o);
           return;
         }
         if (o.isLineSegments) {                    // part outlines
@@ -547,6 +549,10 @@ export class RobotViewer extends HTMLElement {
           g.userData.mats.push(o.material);
           return;
         }
+        // Touching parts often share a face in CAD, and the two would flash through each other.
+        // Rank the materials in depth, a hair apart, so the same one always wins
+        o.userData.rank = Math.max(0, ['metal', 'gear', 'plate', 'other', 'black', 'print'].indexOf(o.material.name.split('+')[0])) * 70;
+        o.material.polygonOffsetUnits += o.userData.rank;
         g.userData.mats.push(o.material);
         meshes.push(o);
       });
@@ -554,7 +560,7 @@ export class RobotViewer extends HTMLElement {
       // first, so only the nearest surface shows. Without it the draw order, and
       // so the picture, changes with the viewing angle and the part flashes.
       g.userData.veil = meshes.map(o => {
-        const m = new o.constructor(o.geometry, veil);
+        const m = new o.constructor(o.geometry, veils[o.userData.rank] ||= Object.assign(veil.clone(), { polygonOffsetUnits: veil.polygonOffsetUnits + o.userData.rank }));
         m.renderOrder = 1;
         m.visible = false;
         o.add(m);
@@ -702,7 +708,7 @@ export class RobotViewer extends HTMLElement {
     const shown = (view.reveal || []).filter(q => now >= q[0]).map(q => q[1]);
     const keep = shown.includes('all') ? null : view.parts && [...view.parts, ...shown.flat()];
     for (const [name, g] of Object.entries(this.parts)) {
-      const c = view.clear?.[name];                  // [from, until, opacity]: a cover that turns see-through
+      const c = view.clear?.[name];                  // [from, until, opacity, outline?]: a cover that turns see-through
       const goal = c && now >= c[0] && now < c[1] ? c[2] : !keep || keep.includes(name) ? 1 : now < view.closeUp ? 0 : 0.25, u = g.userData;
       if (u.fade === goal) continue;
       const step = calm ? 1 : dt * 2.2;
@@ -711,10 +717,11 @@ export class RobotViewer extends HTMLElement {
       for (const m of u.mats) {
         const full = m.userData.full;
         if (full === 1 && m.transparent !== ghost) { m.transparent = ghost; m.depthWrite = !ghost; }
-        m.opacity = c && goal && full < 1 ? Math.max(full * u.fade, 0.36) : full * u.fade;   // clear covers keep their outline
+        m.opacity = c && goal && c[3] !== false && full < 1 ? Math.max(full * u.fade, 0.36) : full * u.fade * (m.isLineBasicMaterial ? u.fade : 1);   // clear covers keep their outline; on ghosts, tiny outlines shimmer
       }
       u.meshes.forEach(o => { o.renderOrder = ghost ? 2 : 0; o.castShadow = u.fade > 0.6 && !o.userData.noShadow; });   // solids, then veils, then ghosts
       u.veil.forEach(o => { o.visible = ghost && !c; });      // a clear cover must not hide what is behind it
+      u.glints?.forEach(o => { o.visible = !ghost; });
       g.children[0].visible = u.fade > 0;
       this.dirty = true;
     }

@@ -16,28 +16,33 @@ const BLUR = [[0.25, 0.4], [0.5, 0.28], [0.75, 0.16]];
 const INTAKE = ['intake', 'iRoll', 'iNoodle', 'iDrop', 'iFlaps', ...BLUR.flatMap((_, i) => [`iFlapsBlur${i}`, `iRollBlur${i}`]), 'iJack', 'iMotor', 'iBelt', 'iBelt2', 'iChain', 'transfer', 'lift', 'eCrank', 'eRod', 'eIdle'];
 const LIFT = ['transfer', 'lift', 'eCrank', 'eRod', 'eIdle'], NOODLES = ['iNoodle', 'iFlaps'];
 const KICKERS = ['kArm', 'kMid', 'kScoop'];
-const TURRET = ['turret', 'gPin', 'gA', 'gB', 'gC', 'shooter', 'sCup', 'sWheel', 'sBelts', 'sM1', 'sM2', 'sHood', 'sPin', 'sGear', ...KICKERS];
+const GEARBOX = ['gPin', 'gA', 'gB', 'gC'];
+const TURRET = ['turret', 'gBox', ...GEARBOX, ...GEARBOX.flatMap(k => BLUR.map((_, i) => k + 'Blur' + i)), 'shooter', 'sCup', 'sWheel', 'sBelts', 'sBands', 'sM1', 'sM2', 'sHood', 'sPin', 'sGear', ...KICKERS];
 const TILT = ['tilt', 'tCover', 'tPlate', 'tBrackets', 'tA', 'tB', 'tC', 'tD', 'tArm'];
 const DRIVE = ['wheels', 'dLA', 'dLB', 'dLC', 'dRA', 'dRB', 'dRC', 'mLA', 'mLC', 'mRA', 'mRC', 'dBelts'];
 
 // The turret, in degrees from the way the CAD shows it: square to the robot, and aimed to fire
-const SQUARE = 30, AIM = -20, FIRE = ['kick', 0, 85, 5.9, 6.15];
+const SQUARE = 30, AIM = -20, INTRO = 0.9, HOLD = 35, FIRE = ['kick', HOLD, 100, 5.9, 6.15];
 
 const VIEWS = {
   home: { cam: [-735, 690, 1175], at: [45, 128, 170] },
   turret: {
-    label: 'Turret & Shooters', parts: [...TURRET, ...NOODLES], cam: [-460, 700, 980], at: [45, 190, 170],
-    // Snap back to 0, load from below, take the balls off the elevator, aim, set the hoods, fire
+    label: 'Turret & Shooters', parts: TURRET, cam: [-460, 700, 980], at: [45, 190, 170],
+    // The gearbox swings the turret out and snaps it back to 0. Then: load from below, take the
+    // balls off the elevator, aim, set the hoods, fire
     steps: [
-      ['yaw', -90, SQUARE, 0.2, 1.2], ['flat', 1, 1, 0, 0.1], ['kick', -26, 0, 3, 3.35], ['lift', 0, 1, 1.9, 2.9],
-      ['lift', 1, 0, 3.5, 4.1], ['yaw', SQUARE, AIM, 4.35, 4.85], ['hood', -20, -20, 0, 0.1], ['hood', -20, 2, 4.8, 5.15], ['hood', 2, -2, 5.2, 5.45],
-      FIRE, ['kick', 85, -26, 6.5, 6.9],
-    ], end: 8.6, spinFrom: 3.6, spinTo: 7, speed: 1500,
-    clear: { sCup: [-0.5, 6.9, 0.1], transfer: [2.5, 4.3, 0.05], turret: [2.5, 4.3, 0.08] }, closeUp: 4.3, reveal: [[1.2, LIFT], [4.45, 'all']],
+      ['yaw', 0, -90, 0, 0.9], ['yaw', -90, SQUARE, 1.05, 2.05], ['flat', 1, 1, 0, 0.1],
+      ...[
+        ['kick', -26, HOLD, 3.1, 3.6], ['lift', 0, 1, 1.9, 3], ['lift', 1, 0, 3.65, 4.2], ['yaw', SQUARE, AIM, 4.35, 4.85],
+        ['hood', -20, -20, 0, 0.1], ['hood', -20, 2, 4.8, 5.15], ['hood', 2, -2, 5.2, 5.45], FIRE, ['kick', 100, -26, 6.5, 6.9],
+      ].map(([p, a, b, t0, t1]) => [p, a, b, t0 + INTRO, t1 + INTRO]),
+    ], end: 9.5, spinFrom: -9, speed: 430,
+    clear: { sCup: [-0.5, 7.8, 0.1], transfer: [2.8, 5.2, 0], turret: [-0.5, 5.2, 0.12, false], gBox: [-0.5, 5.2, 0.12, false] },
+    closeUp: 5.2, reveal: [[2.1, [...LIFT, ...NOODLES]], [5.35, 'all']],
     follow: true, focus: [
-      [-9, ['turret'], [-0.5, 0.6, 0.72], 4], [1.3, ['turret', 'lift'], [-0.86, 0.16, 0.5], 3.5],
-      [2.7, ['bars'], [-0.88, -0.14, -0.46], 4.5], [4.3, ['turret'], [-0.6, 0.4, 0.7], 4],
-      [5.5, ['frame', 'turret', 'bars'], [-0.5, 0.01, 0.86], 3.5],
+      [-9, ['bars'], [0.66, 0.5, -0.56], 5], [2, ['turret'], [-0.55, 0.5, -0.67], 4.5], [2.35, ['turret', 'lift'], [-0.86, 0.16, 0.5], 4],
+      [2.95, ['bars'], [-0.84, -0.12, 0.42], 3.5], [3.95, ['bars'], [-0.88, -0.14, -0.46], 4.5], [5.2, ['turret'], [-0.6, 0.4, 0.7], 4],
+      [6.4, ['frame', 'turret', 'bars'], [-0.5, 0.01, 0.86], 3.5],
     ],
     on: 'shooter', anchor: [45, 350, 200], tag: [170, -90], small: [40, -110],
   },
@@ -97,8 +102,8 @@ class Loop {
   phase(i) { const l = this.legs[i * 2]; return (l.at - Math.PI / 2 + (this.start - l.s0) / l.r) / RAD; }
 }
 
-// HTD timing belt with its rounded teeth: 5M or 3M
-const HTD = { 2: { line: 0.25, tooth: 0.75, back: 0.63 }, 5: { line: 0.57, tooth: 2.06, back: 1.17 }, 3: { line: 0.38, tooth: 1.17, back: 0.85 } };
+// HTD timing belt with its rounded teeth: 5M or 3M. The 2 mm one runs too fast to see its teeth
+const HTD = { 2: { line: 0.7, tooth: 0, back: 0.63 }, 5: { line: 0.57, tooth: 2.06, back: 1.17 }, 3: { line: 0.38, tooth: 1.17, back: 0.85 } };
 class HTDBelt extends Loop {
   constructor(pitch, wheels, x0, x1) {
     super(wheels.map(([c, teeth, s = 1]) => [c, s > 0 ? teeth * pitch / 2 / Math.PI : teeth + HTD[pitch].back, s]));
@@ -264,7 +269,7 @@ const GAP = {
   L: { A24: 2.77, B24: -3.21, C24: 0, A30: 5.77, C30: 0, mA: -0.95, mC: 2.04 },
   R: { A24: 2.3, B24: -0.78, C24: 0, A30: 5.3, C30: 0, mA: -9.56, mC: -1.26 },
 };
-const LAYOUT = { L: { long: [-171.4, -165.4], short: [-133.5, -124.5] }, R: { long: [254.9, 260.9], short: [213.9, 222.9] } };
+const LAYOUT = { L: { long: [-171.4, -165.4], short: [-129.8, -123.8] }, R: { long: [254.9, 260.9], short: [213.1, 219.1] } };
 const IDLE = { low: [[72.6, -59], [124.5, -59]], high: [[124.6, -28.9], [72.5, -28.9]] };   // smooth bearings, 16 mm
 const ROLL = [371.9, 61.44], NOODLE = [332.04, 133.78], JACK = [28.16, 10.5], IMOTOR = [105.02, -40.01];
 
@@ -284,7 +289,7 @@ const PATHS = [
    just past straight down, so the weight holds them there with the power off. */
 const GEARS = { tA: [186.6, -47, 8], tB: [156.3, -36.6, -8], tC: [134.7, -47.1, 4], tD: [113.2, -36.6, -2], tArm: [91.6, -47.1, 1] };
 const box = (...v) => new T.Box3(new T.Vector3(...v.slice(0, 3)), new T.Vector3(...v.slice(3)));
-const NEAR_KICKER = box(-150, 110, 50, -40, 285, 250), SKY = box(0, 0, 0, 440, 800, 300), CORE = box(40, 90, 160, 50, 100, 170);
+const NEAR_GEARS = box(166, 166, -52, 268, 222, 52), NEAR_KICKER = box(-150, 110, 50, -40, 285, 250), SKY = box(0, 0, 0, 440, 800, 300), CORE = box(40, 90, 160, 50, 100, 170);
 const ORANGE = new T.MeshBasicMaterial({ color: 0xe5762f }).color;
 const GLINT = new T.MeshBasicMaterial({ color: 0xb4c2d2 }).color;
 const SWING = 82, FLOOR = -80, WHEEL = 36.08;      // degrees; floor height; wheel radius
@@ -314,12 +319,14 @@ const perch = deg => {
   const z = 129 + l * (Math.cos(a + deg * RAD) - Math.cos(a)) - CENTRE[1], y = 167 + l * (Math.sin(a + deg * RAD) - Math.sin(a));
   return y + Math.sqrt(Math.max(0, RADIUS ** 2 - z * z));
 };
+const SEAT = [7, 7.5, 4.5];                        // how far each ball settles into its scoop
 const NIP = 240;                                   // the flywheel takes the ball at this height
-const LAUNCH = (() => {                            // and that is this far into the sequence
-  const [, a, b, t0, t1] = FIRE;
-  for (let q = 0; q < 1; q += 0.005) if (perch(a + (b - a) * (q < 0.5 ? 4 * q ** 3 : 1 - (2 - 2 * q) ** 3 / 2)) >= NIP) return t0 + (t1 - t0) * q;
+// When, during a kicker move, the balls reach a height
+const reaches = ([, a, b, t0, t1], y) => {
+  for (let q = 0; q < 1; q += 0.005) if (perch(a + (b - a) * (q < 0.5 ? 4 * q ** 3 : 1 - (2 - 2 * q) ** 3 / 2)) >= y) return t0 + (t1 - t0) * q;
   return t1;
-})();
+};
+const LAUNCH = reaches(FIRE, NIP + 6);
 const swivel = ([x, z], deg) => new T.Matrix4().makeTranslation(x, 0, z)
   .multiply(new T.Matrix4().makeRotationY(deg * RAD)).multiply(new T.Matrix4().makeTranslation(-x, 0, -z));
 // Moves a rod lying in the robot's x-y plane from a-b to c-d
@@ -331,6 +338,84 @@ const spin = ([z, y], deg) => new T.Matrix4().makeTranslation(0, y, z)
   .multiply(new T.Matrix4().makeRotationX(deg * RAD)).multiply(new T.Matrix4().makeTranslation(0, -y, -z));
 // Smallest turn that brings a pulley's gap onto a belt tooth
 const nudge = (from, to, teeth) => { const p = 360 / teeth; return ((to - from) % p + p * 1.5) % p - p / 2; };
+
+/* The rubber band under each chamber, a one-way door. A rising ball drags it up and out of the
+   way; once the ball's middle is well past, it slips underneath and snaps back. */
+const DOORS = [[-140.7, 40.3], [139.3, 42.6], [-0.6, 41.5]], DOOR = { y: 158.5, half: 59, gap: 4, r: 1.7 };
+const SLIP = reaches(['kick', -26, HOLD, 3.1, 3.6], 210);
+class Bands {
+  constructor() {
+    this.n = 26; this.caps = 5; this.sides = 6;
+    const ring = (this.n + this.caps) * 2, k = this.sides, index = [];
+    DOORS.forEach((_, d) => {
+      for (let i = 0; i < ring; i++) for (let j = 0; j < k; j++) {
+        const a = d * ring * k + i * k + j, b = d * ring * k + i * k + (j + 1) % k, c = d * ring * k + (i + 1) % ring * k + j, e = d * ring * k + (i + 1) % ring * k + (j + 1) % k;
+        index.push(a, c, b, b, c, e);
+      }
+    });
+    this.pos = new Float32Array(DOORS.length * ring * k * 3);
+    this.nor = new Float32Array(this.pos.length);
+    this.geometry = new T.BufferGeometry();
+    this.geometry.setAttribute('position', new T.BufferAttribute(this.pos, 3));
+    this.geometry.setAttribute('normal', new T.BufferAttribute(this.nor, 3));
+    this.geometry.setIndex(index);
+    this.last = DOORS.map(() => null);
+  }
+
+  // One strand, as points from one clip to the other. `ball` is [u, y, w] or nothing
+  strand(u0, w0, ball, since, keep) {
+    const { y, half } = DOOR, r = RADIUS + DOOR.r, line = Array.from({ length: this.n }, (_, i) => -half + 2 * half * i / (this.n - 1));
+    let push = null;
+    if (ball) {
+      const dw = w0 - ball[2], dy = y - ball[1], near = Math.hypot(dw, dy);
+      if (near < r) {
+        // The shortest way round the ball, plus the drag of rubber on plastic
+        const a = Math.atan2(dy, dw), first = Math.acos(Math.min(1, dw / r)), drag = 0.75 * smooth((first - a) / (first * 1.3));
+        const mw = ball[2] + r * Math.cos(a + drag) - w0, my = ball[1] + r * Math.sin(a + drag) - y, far = Math.hypot(mw, my);
+        if (far > 0.05) {
+          const s = [mw / far, my / far], sc = (ball[2] - w0) * s[0] + (ball[1] - y) * s[1];
+          const side = (ball[2] - w0) * s[1] - (ball[1] - y) * s[0], q = Math.sqrt(Math.max(0, r * r - side * side));
+          // Pulled tight over the ball: the upper hull of the clips and the ball's outline
+          const pts = [[-half, 0]];
+          for (let i = 1; i < 40; i++) {
+            const u = -half + half * i / 20, k = q * q - (u - ball[0] + u0) ** 2, h = k > 0 ? sc + Math.sqrt(k) : 0;
+            if (h > 0) pts.push([u, h]);
+          }
+          pts.push([half, 0]);
+          const hull = [];
+          for (const p of pts) {
+            while (hull.length > 1) { const [a1, b1] = hull.slice(-2); if ((b1[0] - a1[0]) * (p[1] - a1[1]) >= (b1[1] - a1[1]) * (p[0] - a1[0])) hull.pop(); else break; }
+            hull.push(p);
+          }
+          push = line.map(u => { let i = 1; while (i < hull.length - 1 && hull[i][0] < u) i++; const [a1, b1] = [hull[i - 1], hull[i]]; const h = a1[1] + (b1[1] - a1[1]) * (u - a1[0]) / (b1[0] - a1[0]); return [h * s[0], h * s[1]]; });
+          keep.push = push;
+        }
+      }
+    }
+    // Let go: spring back and quiver
+    if (!push && keep.push && since > 0 && since < 0.8) { const k = Math.exp(-since * 7) * Math.cos(since * 42); push = keep.push.map(([a, b]) => [a * k, b * k]); }
+    return line.map((u, i) => [u0 + u, y + (push ? push[i][1] : 0), w0 + (push ? push[i][0] : 0)]);
+  }
+
+  run(balls = [], since = -1) {
+    const { sides: k, caps, pos, nor } = this, { half, gap, r, y } = DOOR;
+    let o = 0;
+    DOORS.forEach(([u0, w0], d) => {
+      const keep = this.last[d] ||= [{}, {}], b = balls[d] && [balls[d].x - CENTRE[0], balls[d].y, balls[d].z - CENTRE[1]];
+      const cap = side => Array.from({ length: caps }, (_, i) => { const a = (i + 1) / (caps + 1) * Math.PI; return [u0 + side * (half + gap * Math.sin(a)), y, w0 - side * gap * Math.cos(a)]; });
+      const loop = [...this.strand(u0, w0 - gap, b, since, keep[0]), ...cap(1), ...this.strand(u0, w0 + gap, b, since, keep[1]).reverse(), ...cap(-1)];
+      loop.forEach((p, i) => {
+        const a = loop[(i + loop.length - 1) % loop.length], c = loop[(i + 1) % loop.length];
+        const t = new T.Vector3(c[0] - a[0], c[1] - a[1], c[2] - a[2]).normalize(), n = new T.Vector3(0, 1, 0).addScaledVector(t, -t.y).normalize(), m = t.cross(n);
+        for (let j = 0; j < k; j++) {
+          const q = j / k * 2 * Math.PI, cs = Math.cos(q), sn = Math.sin(q);
+          [CENTRE[0] + p[0], p[1], CENTRE[1] + p[2]].forEach((v, e) => { nor[o] = n.getComponent(e) * cs + m.getComponent(e) * sn; pos[o] = v + r * nor[o]; o++; });
+        }
+      });
+    });
+    this.geometry.attributes.position.needsUpdate = this.geometry.attributes.normal.needsUpdate = true;
+  }
+}
 
 class DugtrioViewer extends RobotViewer {
   get views() { return VIEWS; }
@@ -373,15 +458,17 @@ class DugtrioViewer extends RobotViewer {
     this.chain.seat(0, 35.39 + jack);
     Object.assign(this.set, { iJack: jack, iMotor: nudge(20.78, this.chain.phase(1), 10), iRoll: nudge(-3.93, this.nose.phase(0), 24) });
     // Flywheels: a 2 mm belt from each motor
-    this.shotBelts = [[MOTORS.sM2, -99], [MOTORS.sM1, 40.5], [MOTORS.sM2, 100]].map(([m, u]) => new HTDBelt(2, [[m, 32], [FLYWHEEL, 20]], CENTRE[0] + u - 4.5, CENTRE[0] + u + 4.5));
+    this.shotBelts = [[4.5, 238.4, 74.2, -95], [20.1, 273.8, 75.4, 37], [6.1, 238.4, 75.9, 97]]
+      .map(([z, y, fly, u]) => new HTDBelt(2, [[[z, y], 32], [[fly, 256.3], 20]], CENTRE[0] + u - 3, CENTRE[0] + u + 3));
+    this.bands = new Bands();
     this.flaps = new Noodles(NOODLE);
     const flaps = part('iFlaps', [this.flaps], new T.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.75 }));
     flaps.children[0].userData.noShadow = true;    // sweeping shadows flicker over the balls
     this.blurs = BLUR.map(() => new Noodles(NOODLE));
     const blurs = this.blurs.map((b, i) => part(`iFlapsBlur${i}`, [b], new T.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.75, transparent: true, opacity: BLUR[i][1] })));
-    const rolls = BLUR.map(([, opacity], i) => {
-      const g = this.model.children.find(n => n.name === 'iRoll').clone();
-      g.name = `iRollBlur${i}`;
+    const rolls = ['iRoll', ...GEARBOX].flatMap(k => BLUR.map(([, opacity], i) => {
+      const g = this.model.children.find(n => n.name === k).clone();
+      g.name = k + 'Blur' + i;
       const lines = [];
       g.traverse(o => {
         if (o.isLineSegments) lines.push(o);
@@ -389,17 +476,23 @@ class DugtrioViewer extends RobotViewer {
       });
       lines.forEach(o => o.removeFromParent());
       return g;
-    });
-    return [flaps, ...blurs, ...rolls, part('sBelts', this.shotBelts, rubber), part('dBelts', this.driveBelts.map(b => b[0]), rubber), part('iBelt', [this.feed], rubber), part('iBelt2', [this.nose], rubber), part('iChain', [this.chain], steel)];
+    }));
+    return [flaps, ...blurs, ...rolls, part('sBelts', this.shotBelts, rubber), part('sBands', [this.bands], new T.MeshStandardMaterial({ color: 0x141518, roughness: 0.6 })), part('dBelts', this.driveBelts.map(b => b[0]), rubber), part('iBelt', [this.feed], rubber), part('iBelt2', [this.nose], rubber), part('iChain', [this.chain], steel)];
   }
 
   start(model) {
     this.model = model;
     super.start(model);
     // Where a blurred copy lies flush with the real part, the real one wins
-    BLUR.forEach((_, i) => [`iFlapsBlur${i}`, `iRollBlur${i}`].forEach(k => this.parts[k].traverse(o => {
+    BLUR.forEach((_, i) => ['iFlaps', 'iRoll', ...GEARBOX].map(k => `${k}Blur${i}`).forEach(k => this.parts[k].traverse(o => {
       if (o.isMesh) Object.assign(o.material, { polygonOffsetFactor: 4, polygonOffsetUnits: 8 });
     })));
+  }
+
+  // The flywheels are already up to speed when the turret comes into view
+  play() {
+    super.play();
+    if (this.view === 'turret' && !matchMedia('(prefers-reduced-motion: reduce)').matches) this.rate = 1;
   }
 
   // The balls, and the line each one leaves behind
@@ -510,7 +603,8 @@ class DugtrioViewer extends RobotViewer {
     // CAD position -> square to the robot -> turn on its own axle -> face the target
     const on = (...own) => own.reduce((a, b) => a.multiply(b), face.clone()).multiply(square);
     m.shooter = m.sCup = on();
-    m.sBelts = face;
+    m.sBelts = m.sBands = face;
+    this.bands.run(this.loads, this.view === 'turret' ? this.since : -1);
     m.sWheel = on(spin(FLYWHEEL, -turn));
     for (const k in MOTORS) m[k] = on(spin(MOTORS[k], -turn * 20 / 32));
     m.sHood = on(spin(FLYWHEEL, -hood));
@@ -519,11 +613,12 @@ class DugtrioViewer extends RobotViewer {
     m.kArm = on(spin(KICK.arm, -kick));
     m.kMid = on(spin(KICK.arm, -kick), spin(KICK.mid, -kick));
     m.kScoop = on(spin(KICK.arm, -kick), spin(KICK.scoop, kick));
-    // The kickers work in the dark under the turret, so they light up while they do
-    const t = this.view === 'turret' && this.anim ? this.anim.t : -9, lit = smooth((t - 2.3) / 0.4) * (1 - smooth((t - 6.9) / 0.4));
-    if (this.lit !== lit) {
-      this.lit = lit;
-      for (const k of KICKERS) for (const q of this.parts[k].userData.mats) {
+    // The kickers work in the dark under the turret, so they light up while they do. So does the gearbox
+    const now = this.anim ? this.anim.t : 1e9, t = this.view === 'turret' ? now : 1e9;
+    const glow = [[GEARBOX, smooth((t + 0.8) / 0.5) * (1 - smooth((t - 2.3) / 0.4))], [KICKERS, smooth((t - 3.2) / 0.4) * (1 - smooth((t - 7.8) / 0.4))]];
+    if (this.lit !== glow[0][1] + glow[1][1] * 2) {
+      this.lit = glow[0][1] + glow[1][1] * 2;
+      for (const [names, lit] of glow) for (const k of names) for (const q of this.parts[k].userData.mats) {
         if (!q.emissive) continue;
         q.userData.own ||= q.color.clone();
         q.color.copy(q.userData.own).lerp(ORANGE, lit);
@@ -533,6 +628,15 @@ class DugtrioViewer extends RobotViewer {
     // Two servo stages: 60 to 20 teeth, then 35 to the ring's 212
     m.gPin = swivel([219.5, -4], -yaw * 212 / 35);
     for (const [k, at] of [['gA', [193, -22]], ['gB', [199, -28]], ['gC', [238, 22]]]) m[k] = swivel(at, yaw * 212 / 35 * 20 / 60);
+    // How far the turret moved since the last frame, for the gears' motion blur
+    const step = yaw - (this.yawed ?? yaw);
+    this.yawed = yaw;
+    BLUR.forEach(([back], i) => {
+      const was = yaw - step * back, on = this.view === 'turret' && Math.abs(step) > 0.6;
+      m['gPinBlur' + i] = swivel([219.5, -4], -was * 212 / 35);
+      for (const [k, at] of [['gA', [193, -22]], ['gB', [199, -28]], ['gC', [238, 22]]]) m[k + 'Blur' + i] = swivel(at, was * 212 / 35 * 20 / 60);
+      for (const k of GEARBOX) this.parts[k + 'Blur' + i].visible = on;
+    });
     if (this.ranShot !== turn) { this.ranShot = turn; for (const b of this.shotBelts) b.run(turn / 360 * 40); }
     // Elevator: a crank and a rod push it up its rails
     const up = lift * RISE, top = [WRIST[0], WRIST[1] + up], dx = top[0] - CRANK[0], dy = top[1] - CRANK[1], d = Math.hypot(dx, dy);
@@ -544,20 +648,21 @@ class DugtrioViewer extends RobotViewer {
     m.eRod = swing(ELBOW, WRIST, elbow, top);
     const back = Math.atan2(ELBOW[1] - CRANK[1], ELBOW[0] - CRANK[0]) - q;     // the second gear turns the other way
     m.eIdle = swing([107.3, -39.6], [108.3, -39.6], [107.3, -39.6], [107.3 + Math.cos(back), -39.6 + Math.sin(back)]);
-    this.bars.userData.box = this.view !== 'turret' ? CORE : this.anim && this.anim.t < 4.3 ? NEAR_KICKER : SKY;
+    this.bars.userData.box = this.view !== 'turret' ? CORE : now < 2.2 ? NEAR_GEARS : now < 5.2 ? NEAR_KICKER : SKY;
   }
 
   // Loaded in the elevator, handed to the kickers, then fired
   shoot() {
-    const t = this.anim ? this.anim.t : VIEWS.turret.end, { yaw, lift, kick, hood } = this.state;
+    const t = (this.anim ? this.anim.t : VIEWS.turret.end) - INTRO, { yaw, lift, kick, hood } = this.state;
     const face = swivel(CENTRE, yaw - SQUARE), grow = smooth((t - 1.15) / 0.35) * (1 - smooth((t - 8.1) / 0.4));
+    this.since = t - SLIP;
     this.balls.forEach(({ ball, trail, path, turns }, i) => {
       trail.visible = false;
       ball.visible = grow > 0;
       if (!ball.visible) return;
-      const last = path.length - 3, side = [-1, 1, 0][i], got = t > 2.9 ? 1 : smooth(lift * 1.4 - 0.4);
+      const last = path.length - 3, side = [-1, 1, 0][i], got = t > 3 ? 1 : smooth(lift * 1.4 - 0.4);
       const p = new T.Vector3(path[last], path[last + 1] + lift * RISE, path[last + 2]);
-      if (t > 3) p.y = Math.max(p.y, Math.min(NIP, perch(kick)));
+      if (t > 3) p.y = Math.max(p.y, Math.min(NIP, perch(kick) - SEAT[i]));
       p.x += (CENTRE[0] + side * BAY - p.x) * got;
       p.z += (CENTRE[1] - p.z) * got;
       let roll = 0;
@@ -569,6 +674,7 @@ class DugtrioViewer extends RobotViewer {
         p.y = FLYWHEEL[1] + r * Math.sin(a) + SPEED * Math.cos(a) * free - 4900 * SLOW * SLOW * free * free;
         roll = s / RADIUS;
       }
+      this.loads[i] = t < LAUNCH && p.clone();
       ball.position.copy(p).applyMatrix4(face);
       ball.quaternion.setFromAxisAngle(new T.Vector3(0, 1, 0), (yaw - SQUARE) * RAD)
         .multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), roll)).multiply(turns.at(-1));
@@ -581,6 +687,7 @@ class DugtrioViewer extends RobotViewer {
     const on = this.view === 'intake', t = this.anim ? this.anim.t : VIEWS.intake.end;
     let up = 0;
     this.lift = 0;
+    this.loads = [];
     if (this.view === 'turret') return this.shoot();
     this.balls.forEach(({ ball, trail, path, turns, far, seg }, i) => {
       const grow = on ? Math.min(1, Math.max(0, (t - ENTER[i] + 0.35) / 0.3)) : 0;
