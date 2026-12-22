@@ -110,7 +110,7 @@ const PROJECTS = [
     hero: false,
     figure: { src: 'images/web/recycla.jpg', w: 2000, h: 1546, alt: 'Recycla: a white and coral desktop machine with a spool, a heated nozzle, a screen with a control knob, and a bottle cutter', caption: 'The finished machine: bottle cutter, heated nozzle, controls and spool in one box.' },
     stats: [
-      ['90% faster', 'Than comparable open-source designs'],
+      ['90% faster', 'Than the open-source PolyFormer in our testing'],
       ['Custom extruder', 'Paired with a planetary gearbox']
     ],
     gallery: [
