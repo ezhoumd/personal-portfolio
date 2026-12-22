@@ -29,7 +29,7 @@ const PROJECTS = [
     cats: ['mechatronics', 'controls', 'mechanical'],
     tags: [['Mechatronics','mechatronics'], ['Controls','controls']],
     img: 'images/web/dugtrio.jpg',
-    clip: 'clips/dugtrio.mp4',
+    clip: 'clips/dugtrio-card.mp4',
     cad: { robot: 'dugtrio', src: 'models/dugtrio.glb', poster: 'images/web/dugtrio-cad.webp', label: 'Dugtrio' },
     hero: false,
     summary: "The only robot in the world with three shooters on a turret. Three independent flywheels fire three balls at once, and the turret auto-aims them at the goal. I solely owned the drivetrain, the turret, and the electronics systems.",
