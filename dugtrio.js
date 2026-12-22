@@ -67,7 +67,7 @@ const VIEWS = {
 
 /* A closed loop around pulleys, seen from the robot's left-hand side as (z, y).
    Pulleys go anticlockwise: [centre, pitch radius, direction]; -1 runs on the belt's back. */
-class Loop {
+export class Loop {
   constructor(wheels) {
     const lines = wheels.map(([c, r, s], i) => {
       const [d, q, e] = wheels[(i + 1) % wheels.length], x = d[0] - c[0], y = d[1] - c[1];
@@ -104,7 +104,7 @@ class Loop {
 
 // HTD timing belt with its rounded teeth: 5M or 3M. The 2 mm one runs too fast to see its teeth
 const HTD = { 2: { line: 0.7, tooth: 0, back: 0.63 }, 5: { line: 0.57, tooth: 2.06, back: 1.17 }, 3: { line: 0.38, tooth: 1.17, back: 0.85 } };
-class HTDBelt extends Loop {
+export class HTDBelt extends Loop {
   constructor(pitch, wheels, x0, x1) {
     super(wheels.map(([c, teeth, s = 1]) => [c, s > 0 ? teeth * pitch / 2 / Math.PI : teeth + HTD[pitch].back, s]));
     const { line, tooth, back } = HTD[pitch];
@@ -143,7 +143,7 @@ class HTDBelt extends Loop {
 }
 
 // 8 mm roller chain: side plates that alternate wide and narrow, and a roller on every pin
-class RollerChain extends Loop {
+export class RollerChain extends Loop {
   constructor(wheels, x) {
     super(wheels);
     this.links = Math.round(this.length / 16) * 2;
@@ -337,7 +337,7 @@ const swing = (a, b, c, d) => new T.Matrix4().makeTranslation(c[0], c[1], 0)
 const spin = ([z, y], deg) => new T.Matrix4().makeTranslation(0, y, z)
   .multiply(new T.Matrix4().makeRotationX(deg * RAD)).multiply(new T.Matrix4().makeTranslation(0, -y, -z));
 // Smallest turn that brings a pulley's gap onto a belt tooth
-const nudge = (from, to, teeth) => { const p = 360 / teeth; return ((to - from) % p + p * 1.5) % p - p / 2; };
+export const nudge = (from, to, teeth) => { const p = 360 / teeth; return ((to - from) % p + p * 1.5) % p - p / 2; };
 
 /* The rubber band under each chamber, a one-way door. A rising ball drags it up and out of the
    way; once the ball's middle is well past, it slips underneath and snaps back. */

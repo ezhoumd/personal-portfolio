@@ -174,6 +174,7 @@ const LEAD = 0.8;            // seconds to reach a sequence's starting pose
 const REST_POSE = {
   lift: 0, reach: 0, yaw: 0, bend: 0, wrist: 0, roll: 0, claw: 0, slides: 0, clap: 0, latch: 0, grab: 0, pto: 0, bar: 0, plumb: 0, pull: 0,
   tip: 0, floor: 0, glint: 0, flat: 0, hood: 0, kick: 0,   // Dugtrio's endgame and shooters
+  away: 0, board: 0, stick: 0,                            // David's approach to the bar, backdrop and pixels
 };
 
 // Drive belts, built here because the CAD's are single solids: a toothed loop
@@ -399,13 +400,13 @@ const CARD = `
   <span class="rv-cogs" aria-hidden="true">${cog(10)}${cog(10)}</span>`;
 
 // Rotation about an axis through a point
-function turnAbout(p, axis, deg) {
+export function turnAbout(p, axis, deg) {
   return new T.Matrix4().makeRotationAxis(V(axis).normalize(), deg * RAD)
     .premultiply(new T.Matrix4().makeTranslation(V(p))).multiply(new T.Matrix4().makeTranslation(V(p).negate()));
 }
 
 // Stretch a unit cylinder between two points
-function span(mesh, a, b) {
+export function span(mesh, a, b) {
   const d = b.clone().sub(a), len = d.length();
   mesh.matrix.compose(a.clone().add(b).multiplyScalar(0.5), new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()), new T.Vector3(1, len, 1));
   mesh.matrixWorldNeedsUpdate = true;

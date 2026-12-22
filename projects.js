@@ -82,14 +82,16 @@ const PROJECTS = [
     img: '',
     gallery: [
       { src: 'images/DAVID_claw.jpg', caption: 'Differential claw and turret assembly in carbon fiber', crop: '1/1' },
-      { src: 'images/DAVID_hang.jpg', caption: 'Arm and claw extended on the field', crop: '1/1' }
+      { src: 'images/DAVID_hang.jpg', caption: 'Hang test, with both hooks on the bar', crop: '1/1' }
     ],
-    summary: 'A robot designed around reach and dexterity: a turret with over 360° of rotation, coaxial belt-driven linear rails mounted on a pivot, and a differential claw for grabbing game pieces.',
-    points: [
-      'Turret rotates beyond a full 360°',
-      'Coaxial belt-driven linear rails mounted on a pivot',
-      'Differential claw for grabbing game pieces',
-      '10 total degrees of freedom, 6 of them in the arm'
+    cad: { robot: 'david', src: 'models/david.glb', poster: 'images/web/david-cad.webp', label: 'David' },
+    hero: false,
+    summary: 'A robot built for reach and dexterity: a turret that turns past 360°, coaxial belt-driven linear rails on a pivot, and a differential claw that can set two pixels at any angle. I fully owned all of the design and software on this robot. It never saw competition because of a time crunch.',
+    stats: [
+      ['10 degrees of freedom', '6 of them in the arm'],
+      ['360°+ turret', 'Turns past a full rotation'],
+      ['Coaxial slides', 'Belt-driven linear rails on a pivot'],
+      ['Differential claw', 'Two servos share pitch and roll']
     ],
     links: [
       { label: 'Files', url: '' }
