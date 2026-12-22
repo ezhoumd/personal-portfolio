@@ -174,7 +174,7 @@ const LEAD = 0.8;            // seconds to reach a sequence's starting pose
 const REST_POSE = {
   lift: 0, reach: 0, yaw: 0, bend: 0, wrist: 0, roll: 0, claw: 0, slides: 0, clap: 0, latch: 0, grab: 0, pto: 0, bar: 0, plumb: 0, pull: 0,
   tip: 0, floor: 0, glint: 0, flat: 0, hood: 0, kick: 0,   // Dugtrio's endgame and shooters
-  away: 0, board: 0, stick: 0, laid: 0,                            // David's approach to the bar, backdrop and pixels
+  away: 0, board: 0, stick: 0, laid: 0, drop: 0,                            // David's approach to the bar, backdrop and pixels
 };
 
 // Drive belts, built here because the CAD's are single solids: a toothed loop

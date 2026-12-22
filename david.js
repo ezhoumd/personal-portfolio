@@ -37,28 +37,36 @@ const BAR = { x: -116.8, y: 311.5, r: 16 };            // bar's place in the hoo
 
 const SLIDE = ['x1', 'x2', 'xm', 'x3', 'slideBelt', 'sGear', 'sBevel', 'sShaft', 'sMotA', 'sMotB', 'armBelt'];
 const WRIST = ['j1', 'dA', 'dB', 'j2', 'j3', 'jawA', 'jawB', 'pxA', 'pxB'];
+const CLAW = ['j2', 'j3', 'jawA', 'jawB', 'pxA', 'pxB'];
 const PIVOTS = ['boom', 'pMot', 'chain'];
-const TOWERS = ['hL1', 'hL2', 'hL3', 'hR1', 'hR2', 'hR3', 'wL', 'wR', 'cords'];
+const TOWERS = ['hBase', 'hL1', 'hL2', 'hL3', 'hR1', 'hR2', 'hR3', 'wL', 'wR', 'cords'];
 const BASE = ['tBase', 'tPin', 'tMot', 'tDrive', 'ring'];
 const WHEELS = ['wLF', 'wLB', 'wRF', 'wRB'], DRIVE = [...WHEELS, 'mLF', 'mLB', 'mRF', 'mRB', 'drive', 'odo', 'driveBelts'];
 
 /* Arm & Claw poses, solved from the joint axes above so the claw lies flat on the floor to pick up
    and flat on the backdrop to place. The backdrop stands off to one side, so the mini turret (bend) squares up to it. */
 const SPIN = 150;                                      // the pixels lie this far round from the backdrop
-const HOVER = { yaw: 39.44 - SPIN, lift: -43.68, reach: 181.96, bend: 9.83, wrist: -102.74, roll: -69.76 };
-const GRAB = { yaw: 39.67 - SPIN, lift: -52.78, reach: 213.52, bend: 7.74, wrist: -110.23, roll: -64.26 };
-const CARRY = { yaw: 39.67 - SPIN, lift: -4, reach: 90, bend: 24, wrist: -78, roll: -88 };
-const NEAR = { yaw: 7.2, lift: 14.04, reach: 273.74, bend: 53.87, wrist: -109.16, roll: -66.19 };
-const PLACE = { yaw: 9.94, lift: 7.47, reach: 299.87, bend: 52.97, wrist: -115.33, roll: -69.25 };
-const DONE = { yaw: 7.2, lift: -4, reach: 60, bend: 34, wrist: -66, roll: -58 };
+const START = { yaw: 25, lift: -6, reach: 60, bend: 41, wrist: -40, roll: -80 };
+const HOVER = { yaw: 49.04 - SPIN, lift: -40.02, reach: 255.96, bend: -42.7, wrist: -84.89, roll: -64.63 };
+const GRAB = { yaw: 49.04 - SPIN, lift: -49.69, reach: 285.27, bend: -42.48, wrist: -85.66, roll: -54.98 };
+// GRAB tips the claw 3 degrees nose down to keep the wrist off the floor; FLAT is the same spot level, where the pixels lie
+const FLAT = { yaw: 49.18 - SPIN, lift: -50.58, reach: 289.88, bend: -43.82, wrist: -88.19, roll: -54.08 };
+const CARRY = { yaw: 51.27 - SPIN, lift: -2, reach: 90, bend: 10, wrist: -25, roll: -190 };
+const NEAR = { yaw: -8.49, lift: -0.21, reach: 240.68, bend: 65.11, wrist: -125.07, roll: -61.78 };
+const PLACE = { yaw: -3.7, lift: -6.79, reach: 280.05, bend: 64.18, wrist: -130.53, roll: -67.15 };
+const DONE = { yaw: -8.49, lift: 2, reach: 60, bend: 30, wrist: -62, roll: -60 };
 // Joint steps through a list of poses: [pose, from, until, { joint: [from, until] }]
 const path = (start, ...legs) => legs.flatMap(([to, t0, t1, own = {}], i) => Object.keys(to).map(p => {
   const from = i ? legs[i - 1][0] : start;
   return [p, from[p], to[p], ...(own[p] || [t0, t1])];
 }));
 const SEAT = 12.7;                                     // pixels ride this far down the claw, flush with its lower plates
-const PIXELS = [102.75, 316.55, 143.65];               // midpoint of the pair in the claw
-const SLOPE = 60;                                      // backdrop angle
+/* Backdrop, after AndyMark's CENTERSTAGE field drawings: a panel leaning back at 60 degrees on two legs, with a
+   sunken scoring area, zigzag bottom edge, three tape lines and three AprilTags. Millimetres up its face from the floor. */
+const LEAN = { foot: [116.3, FLOOR, 116.6], half: 325, inner: 287, seat: 195, rim: 945, top: 1005, deep: 14, column: 82 };
+const FALL = 319;                                      // from where the claw leaves the pixels to the bottom row
+const TAGS = [0xd97f18b49, 0xdd280910e, 0xe479e9c98];   // tag36h11, numbers 1 to 3
+const plop = t => t < 0.72 ? (t / 0.72) ** 2 : 1 - 0.14 * (t - 0.72) / 0.28 * (1 - (t - 0.72) / 0.28);   // slides, taps the edge
 // At ease: arm a little up, wrist hanging and part turned. Used whenever the claw is not working
 const REST = { lift: -12, reach: 60, bend: 30, wrist: -62, roll: -52 };
 const rest = () => Object.entries(REST).map(([p, v]) => [p, v, v, 0, 0.1]);
@@ -68,21 +76,24 @@ const EYE = { L: [-79.3, 292.5, -200.5], R: [-79.3, 300.5, 125.5] };   // string
 const VIEWS = {
   home: { cam: [960, 640, 480], at: [-75, 225, 5] },
   arm: {
-    label: 'Arm & Claw', parts: [...SLIDE, ...WRIST, ...PIVOTS, 'turn'], cam: [330, 620, 1230], at: [60, 330, 0],
-    // Picks two pixels off the floor, swings round, reaches out and leaves them on the backdrop
+    label: 'Arm & Claw', parts: [...SLIDE, ...WRIST, ...PIVOTS, ...BASE, 'turn'], cam: [330, 620, 1230], at: [60, 330, 0],
+    // Swings round to two pixels on the floor, picks them up, turns to the backdrop and lets them drop into its bottom row
     steps: [
-      ['laid', 1, 1, 0, 0.1], ['floor', 1, 1, 0, 0.1], ['claw', 1, 1, 0, 0.1],
-      ...path(HOVER,
-        [GRAB, 0.2, 1.2],
-        [CARRY, 1.8, 3.1, { yaw: [1.8, 1.9], reach: [2, 3.2], wrist: [2.1, 3.2], roll: [2.2, 3.3], bend: [2.2, 3.4] }],
-        [NEAR, 3.5, 5.2, { yaw: [2.5, 4.6], lift: [3.5, 4.8], reach: [3.7, 5.2], bend: [3.6, 5], wrist: [3.6, 5.1], roll: [3.5, 5] }],
-        [PLACE, 5.25, 5.9], [NEAR, 6.7, 7.4], [DONE, 8, 9.3, { reach: [7.35, 8.5] }]),   // slides in first, so the claw clears the backdrop
-      ['claw', 1, 0, 1.25, 1.65], ['laid', 1, 0, 1.66, 1.67], ['board', 0, 1, 2.6, 3.4],
-      ['claw', 0, 1, 6.05, 6.5], ['stick', 0, 1, 6.04, 6.05], ['claw', 1, 0, 7.45, 8.1],
+      ['laid', 1, 1, 0, 0.1], ['floor', 1, 1, 0, 0.1], ['claw', 0, 1, 0.7, 1.4],
+      ...path(START,
+        [HOVER, 0.1, 1.6, { bend: [0.4, 1.7], wrist: [0.4, 1.6], roll: [0.4, 1.6] }],
+        [GRAB, 1.75, 2.5],
+        [CARRY, 3.1, 4.3, { yaw: [3.1, 3.2], reach: [3.2, 4.4], bend: [3.3, 4.7], wrist: [3.3, 4.6], roll: [3.3, 4.8] }],
+        [NEAR, 4.8, 6.5, { yaw: [3.6, 5.8], lift: [4.6, 5.9], reach: [5, 6.5], bend: [4.8, 6.3], wrist: [4.8, 6.4], roll: [4.9, 6.5] }],
+        [PLACE, 6.55, 7.2], [NEAR, 7.7, 8.5], [DONE, 8.9, 10.3, { reach: [8.45, 9.6] }]),
+      ['claw', 1, 0, 2.55, 2.95], ['laid', 1, 0, 2.8, 3.05], ['board', 0, 1, 3.8, 4.6],
+      ['claw', 0, 1, 7.3, 7.7], ['stick', 0, 1, 7.29, 7.3], ['drop', 0, 1, 8.15, 9, plop], ['claw', 1, 0, 8.6, 9.3],
     ],
+    clear: { pxA: [-9, 0.5, 0], pxB: [-9, 0.5, 0] },
     follow: true, focus: [
-      [-9, [...WRIST, 'boom'], [0.2, 0.5, 0.86], 5], [2.3, [...WRIST, 'turn', 'boom'], [0.05, 0.45, 0.9], 3],
-      [3.7, [...WRIST, 'boom', 'bars'], [-0.42, 0.36, 0.83], 2.4], [6.8, [...WRIST, 'turn', 'boom', 'bars'], [-0.3, 0.4, 0.86], 2.5],
+      [-9, [...WRIST, 'turn', 'boom'], [0.35, 0.5, 0.8], 5], [1.3, [...CLAW, 'j1'], [0.3, 0.55, 0.78], 3.2],
+      [3.1, [...WRIST, ...BASE, 'turn', 'boom'], [0.2, 0.36, 0.91], 2.8], [5, [...WRIST, 'tBase', 'boom', 'bars'], [-0.42, 0.36, 0.83], 2.4],
+      [6.5, [...CLAW, 'j1'], [-0.62, 0.42, 0.66], 2.6], [8, [...WRIST, 'tBase', 'boom', 'bars'], [-0.5, 0.34, 0.8], 3],
     ],
     on: 'j1', anchor: [55, 425, 60], tag: [190, -70], small: [60, -150],
   },
@@ -147,6 +158,25 @@ class SlideBelt {
     this.geometry.attributes.position.needsUpdate = true;
   }
 }
+
+// Flat pieces of the backdrop: convex outlines in (across, up the face), between two heights off the panel
+const U = [0.5, 0.86603, 0], OUT = [-0.86603, 0.5, 0];
+const onFace = (z, u, n) => [0, 1].map(i => LEAN.foot[i] + u * U[i] + n * OUT[i]).concat(LEAN.foot[2] + z);
+function slabs(list) {
+  const pos = [];
+  for (const [outline, n0, n1] of list) {
+    const lo = outline.map(([z, u]) => onFace(z, u, n0)), hi = outline.map(([z, u]) => onFace(z, u, n1));
+    outline.forEach((_, i) => {
+      const j = (i + 1) % outline.length;
+      pos.push(...lo[i], ...lo[j], ...hi[j], ...lo[i], ...hi[j], ...hi[i]);
+      if (i > 1) pos.push(...hi[0], ...hi[i - 1], ...hi[i], ...lo[0], ...lo[i], ...lo[i - 1]);
+    });
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3));
+  return g;
+}
+const rect = (z0, z1, u0, u1) => [[z0, u0], [z1, u0], [z1, u1], [z0, u1]];
 
 // Part way from one placement to another
 const mix = (a, b, k) => {
@@ -216,12 +246,12 @@ class DavidViewer extends RobotViewer {
 
   // Bar and backdrop: neither is in the CAD
   props(scene) {
-    const add = (geometry, color, extra) => {
+    const add = (geometry, color, extra, into = scene) => {
       const mat = new T.MeshStandardMaterial({ color, roughness: 0.6, transparent: true, opacity: 0, ...extra });
       const m = new T.Mesh(geometry, mat);
       m.castShadow = m.receiveShadow = true;
-      m.visible = false;
-      scene.add(m);
+      m.visible = into !== scene;
+      into.add(m);
       return m;
     };
     this.bar = add(new T.CylinderGeometry(BAR.r, BAR.r, 700, 32), 0xb8252c);
@@ -231,17 +261,65 @@ class DavidViewer extends RobotViewer {
     this.ground.castShadow = false;
     this.ground.renderOrder = -1;
     this.ground.position.set(MAST[0], FLOOR - 1, MAST[2]);
-    // The board lies where the pixels' far faces end up
-    this.placed = this.solve({ ...this.state0(), ...PLACE });
-    const mid = V(PIXELS).applyMatrix4(this.placed.j3), into = V([Math.sin(SLOPE * RAD), -Math.cos(SLOPE * RAD), 0]);
+    // Where the pixels lie before the claw takes them, and after it lets go
     this.seat = new T.Matrix4().makeTranslation(V(A).normalize().multiplyScalar(SEAT));
-    this.floored = this.solve({ ...this.state0(), ...GRAB }).j3.multiply(this.seat);
-    this.placed = this.placed.j3.multiply(this.seat);
-    this.board = add(new T.CylinderGeometry(Math.SQRT1_2, Math.SQRT1_2, 1, 4).rotateY(Math.PI / 4).scale(620, 6, 380).rotateX(Math.PI / 2), 0x59636b, { flatShading: true });
-    this.board.position.copy(mid).addScaledVector(into, SEAT + 6.4 + 3.4);
-    this.board.rotation.set(SLOPE * RAD - Math.PI / 2, -Math.PI / 2, 0, 'YXZ');
+    this.floored = this.solve({ ...this.state0(), ...FLAT }).j3.multiply(this.seat);
+    this.placed = this.solve({ ...this.state0(), ...PLACE }).j3.multiply(this.seat);
+    this.board = this.backdrop(add);
+    scene.add(this.board);
     this.box = { arm: new T.Box3().setFromObject(this.board), hang: new T.Box3().setFromObject(this.bar).expandByPoint(this.ground.position) };
     this.bars = { userData: { box: this.box.arm }, matrix: new T.Matrix4() };
+  }
+
+  backdrop(add) {
+    const { half, inner, seat, rim, top, deep, column } = LEAN, board = new T.Group(), flat = { flatShading: true, roughness: 0.75 };
+    const w = half - inner, corner = side => {
+      const p = [[side * inner, rim]];
+      for (let i = 0; i <= 8; i++) p.push([side * (inner + w * Math.cos(i * Math.PI / 16)), rim + (top - rim) * Math.sin(i * Math.PI / 16)]);
+      return side > 0 ? p : p.reverse();
+    };
+    // Zigzag: one V per column, for the corner of a hexagon to sit in
+    const teeth = [], peak = column / 2 * Math.tan(30 * RAD);
+    for (let i = -3; i <= 3; i++) for (const side of [-1, 1]) {
+      const p = [[i * column, seat], [i * column + side * column / 2, seat], [i * column + side * column / 2, seat + peak]];
+      teeth.push([side > 0 ? p : p.reverse(), 0, deep]);
+    }
+    const slots = [-152, 0, 152];
+    add(slabs([[rect(-half, half, 0, rim), -6, 0], [[...rect(-inner, inner, rim, top)], -6, 0], [corner(1), -6, 0], [corner(-1), -6, 0]]), 0x474b53, flat, board);
+    add(slabs([
+      [rect(-half, -inner, 0, rim), 0, deep], [rect(inner, half, 0, rim), 0, deep], [rect(-inner, inner, rim, top), 0, deep],
+      [corner(1), 0, deep], [corner(-1), 0, deep], [rect(-inner, inner, 0, seat), 0, deep], [rect(-half, half, 0, 26), deep, deep + 5], ...teeth,
+    ]), 0x2b2d32, flat, board);
+    add(slabs([
+      ...[394, 577, 761].map(u => [rect(-inner, inner, u - 12.7, u + 12.7), 0, 0.4]),
+      ...slots.map(z => [rect(z - 38, z + 38, 62, 138), deep, deep + 0.5]),
+    ]), 0xf3f1ea, flat, board);
+    // Tags: a black border round six by six squares, read from the top left
+    const ink = [], cell = 7.2;
+    TAGS.forEach((code, t) => {
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const edge = !r || !c || r > 6 || c > 6, bit = 35 - ((r - 1) * 6 + c - 1);
+        if (!edge && Math.floor(code / 2 ** bit) % 2) continue;
+        const z = slots[t] + (c - 4) * cell, u = 100 + (3 - r) * cell;
+        ink.push([rect(z, z + cell, u, u + cell), deep + 0.5, deep + 0.9]);
+      }
+    });
+    add(slabs(ink), 0x111214, flat, board);
+    // Screws round the rim, and the two legs with their feet
+    const steel = { metalness: 0.5, roughness: 0.4 }, rod = (a, b, r, color) => {
+      const m = add(new T.CylinderGeometry(r, r, 1, 20), color, steel, board);
+      m.matrixAutoUpdate = false;
+      span(m, V(a), V(b));
+    };
+    for (const [z, u] of [[-1, 330], [-1, 620], [-1, 880], [1, 330], [1, 620], [1, 880]]) rod(onFace(z * (inner + w / 2), u, deep), onFace(z * (inner + w / 2), u, deep + 3), 6, 0xa9adb3);
+    for (const z of [-150, 150]) rod(onFace(z, 975, deep), onFace(z, 975, deep + 3), 6, 0xa9adb3);
+    for (const z of [-200, 200]) {
+      const foot = [LEAN.foot[0] + 640, FLOOR + 8, LEAN.foot[2] + z];
+      rod(onFace(z, 860, -8), foot, 11, 0xaebccb);
+      rod([foot[0], FLOOR, foot[2]], [foot[0], FLOOR + 14, foot[2]], 30, 0x2a2c30);
+    }
+    board.visible = false;
+    return board;
   }
 
   state0() { return { yaw: 0, lift: 0, reach: 0, bend: 0, wrist: 0, roll: 0, claw: 0, slides: 0, pull: 0, away: 0 }; }
@@ -252,7 +330,7 @@ class DavidViewer extends RobotViewer {
     const go = (dir, d) => new T.Matrix4().makeTranslation(V(dir).multiplyScalar(d)), turn = turnAbout;
     const back = S.map(v => -v), stage = s.reach / 3;
     const mast = turn(MAST, UP, s.yaw), boom = on(mast, turn(PIVOT, back, s.lift));
-    for (const k of ['turn', 'tBase', 'chain', 'armBelt', 'cords']) m[k] = mast;
+    for (const k of ['turn', 'hBase', 'tBase', 'chain', 'armBelt', 'cords']) m[k] = mast;
     m.tPin = turn([35.02, 0, 39.62], UP, s.yaw * RING);
     m.tMot = turn([35.02, 102.5, 0], [0, 0, 1], s.yaw * RING);
     // Slides: the drive pulley sits on the arm, so its bevel gear turns with the lift as well
@@ -330,20 +408,23 @@ class DavidViewer extends RobotViewer {
     const body = turnAbout([BAR.x, BAR.y + TOWER, 0], [0, 0, 1], sway)
       .multiply(new T.Matrix4().makeTranslation(s.away * 70, this.air, 0));
     const moved = s.away || s.pull;
-    // Pixels lie on the floor, ride in the claw, then stay on the backdrop
+    // Pixels lie on the floor, ride in the claw, then slide down the backdrop. They are hidden while they change places at the start
     if (s.laid || s.stick || view === 'arm') {
-      const seat = view === 'arm' ? this.seat : new T.Matrix4(), held = m.j3.clone().multiply(seat);
-      m.pxA = m.pxB = s.stick ? mix(held, this.placed, s.stick) : mix(held, this.floored, s.laid);
+      const held = m.j3.clone().multiply(view === 'arm' ? this.seat : new T.Matrix4());
+      const left = new T.Matrix4().makeTranslation(V(U).multiplyScalar(-FALL * s.drop)).multiply(this.placed);
+      m.pxA = m.pxB = view !== 'arm' ? mix(held, left, s.stick) : s.stick > 0.1 ? left : mix(held, this.floored, s.laid);
     }
     const props = [[this.board, view === 'arm' ? s.board : 0], [this.bar, view === 'hang' ? s.bar : 0]];
     for (const [o, k] of props) {
       o.visible = k > 0;
-      if (o.material.transparent !== k < 1) { o.material.transparent = k < 1; o.material.needsUpdate = true; }
-      o.material.opacity = k;
-      o.castShadow = k > 0.6;
+      for (const p of o.material ? [o] : o.children) {
+        if (p.material.transparent !== k < 1) { p.material.transparent = k < 1; p.material.needsUpdate = true; }
+        p.material.opacity = k;
+        p.castShadow = k > 0.6;
+      }
     }
     this.ground.visible = (view === 'hang' || view === 'arm') && s.floor > 0;
-    this.ground.scale.setScalar(view === 'arm' ? 1.6 : 1);
+    this.ground.scale.setScalar(view === 'arm' ? 2.1 : 1);
     this.ground.material.opacity = 0.5 * s.floor;
     this.bars.userData.box = this.box[view] || this.box.arm;
     for (const [name, g] of Object.entries(this.parts)) {
