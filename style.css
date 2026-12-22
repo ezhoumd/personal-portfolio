@@ -2172,6 +2172,20 @@ cad-viewer:fullscreen .cad-stage { flex: 1; aspect-ratio: auto; }
   cursor: pointer;
 }
 .rv-tag { left: 0; top: 0; white-space: nowrap; }
+/* Labels not opened yet breathe a soft glow; opening one settles it for good */
+.rv-tag::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1px rgba(110, 175, 130, 0.45), 0 0 14px 3px rgba(110, 175, 130, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  animation: rv-breathe 3.2s ease-in-out infinite;
+}
+.rv-tag.is-seen::after { animation: none; }
+@keyframes rv-breathe { 50% { opacity: 0.8; } }
+@media (prefers-reduced-motion: reduce) { .rv-tag::after { animation: none; } }
 .rv-back { left: var(--s3); top: var(--s3); }
 .rv-replay { right: var(--s3); top: var(--s3); border-color: var(--border); }
 .rv-tag:hover, .rv-back:hover, .rv-replay:hover { background: var(--sage); border-color: var(--sage); color: #fff; }

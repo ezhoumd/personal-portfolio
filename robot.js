@@ -442,7 +442,7 @@ class RobotViewer extends HTMLElement {
     this.loadBtn.addEventListener('click', () => this.load());
     this.back.addEventListener('click', () => { const k = this.view; this.show('home'); this.tags.find(t => t.dataset.k === k)?.focus({ preventScroll: true }); });
     this.replay.addEventListener('click', () => this.play());
-    this.tags.forEach(t => t.addEventListener('click', () => { this.show(t.dataset.k); this.back.focus({ preventScroll: true }); }));
+    this.tags.forEach(t => t.addEventListener('click', () => { t.classList.add('is-seen'); this.show(t.dataset.k); this.back.focus({ preventScroll: true }); }));
 
     if (matchMedia('(pointer: coarse)').matches || navigator.connection?.saveData) return;
     const io = new IntersectionObserver(es => {
