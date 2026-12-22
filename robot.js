@@ -167,6 +167,7 @@ const VIEWS = {
 const ease = t => t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 // The hang plays faster than its timeline until the pull-up, which stays a true four seconds
 const pace = t => t < 7 ? 1.7 : t < 10.4 ? 1.5 : Math.max(1, 1.5 - (t - 10.4) * 0.5);
+const HOLD = 1.25;           // zoomed in past this, the camera stays where the visitor put it
 const LEAD = 0.8;            // seconds to reach a sequence's starting pose
 const REST_POSE = { lift: 0, reach: 0, yaw: 0, bend: 0, wrist: 0, roll: 0, claw: 0, slides: 0, clap: 0, latch: 0, grab: 0, pto: 0, bar: 0, plumb: 0, pull: 0 };
 
@@ -305,19 +306,23 @@ class Chain {
   }
 }
 
-// Strings that extend the tube. Each runs to a pulley at the front of one stage and back to the
-// tail of the next, so winding in the first pushes every stage out.
-const SPOOL_R = 16.5;        // the spool's core
+// The tube's strings. Two run from the spool's drums, over the grooves at the front of the boom,
+// to the two screw holes in the end effector's bearing plate. Inside, each stage is strung to the
+// next: hooked on one stage's V-groove bearing, round the next stage's, then back to the following tail.
+const SPOOL_R = 21;          // the spool's drums
+const TRAVEL = 505;          // how far the end effector's plate moves at full reach
 const LINES = [
-  // [starts on, point (null: off the top of the spool), pulley on, pulley, side it passes, ends on, point, z]
-  ['boom', null, 'boom', [39, 198], 1, 'x1', [-115, 100], -165],
-  ['boom', null, 'boom', [39, 198], 1, 'x1', [-115, 100], -197],
-  ['boom', [86, 132], 'x1', [162, 170], -1, 'x2', [-48, 116], -181],
-  ['x1', [162, 164], 'x2', [240, 203], -1, 'x3', [38, 150], -181],
+  { drum: -162.1, hole: -166.8 },
+  { drum: -199.4, hole: -194.8 },
+  // hooked on [part, groove, z], round [part, groove, z], tied to [part, point, z]; side: 1 top row, -1 bottom row
+  { side: -1, from: ['boom', [86.3, 138.2], -175.9], round: ['x1', [162.3, 170.3], -180.8], to: ['x2', [-48, 116], -180.8] },
+  { side: -1, from: ['x1', [162.3, 170.3], -180.8], round: ['x2', [239.5, 202.7], -180.8], to: ['x3', [38, 150], -178.8] },
+  { side: 1, from: ['x1', [149.3, 209.1], -180.8], round: ['x2', [230.3, 230.1], -180.8], to: ['x3', [38, 150], -182.8] },
 ];
+const LINE_N = 17, LINE_K = 6;                     // points along each string, sides around it
 class Cable {
   constructor() {
-    const n = 9, k = 6, index = [];                // points along each string, sides around it
+    const n = LINE_N, k = LINE_K, index = [];
     LINES.forEach((_, l) => {
       for (let i = 0; i < n - 1; i++) for (let j = 0; j < k; j++) {
         const a = (l * n + i) * k + j, b = (l * n + i) * k + (j + 1) % k;
@@ -331,21 +336,35 @@ class Cable {
     this.geometry.boundingSphere = new T.Sphere(new T.Vector3(150, 250, -181), 900);
   }
 
-  run(m, lift) {
-    const a = (lift + REST) * RAD, up = [-Math.sin(a), Math.cos(a)], put = (part, p, z) => V([...p, z]).applyMatrix4(m[part]);
-    let o = 0;
-    for (const [on, p, wheel, c, side, tail, q, z] of LINES) {
-      const mid = put(wheel, c, z), r = 5.5 * side;
-      const pts = [p ? put(on, p, z) : new T.Vector3(-136 + SPOOL_R * up[0], 145.65 + SPOOL_R * up[1], z)];
-      for (let i = 0; i <= 6; i++) {               // over one side of the pulley, round the front, back along the other
-        const t = i / 6 * Math.PI, u = Math.cos(t) * r, f = Math.sin(t) * 5.5;
-        pts.push(new T.Vector3(mid.x + up[0] * u + up[1] * f, mid.y + up[1] * u - up[0] * f, z));
+  path(line, m, up) {
+    const put = (part, p, z) => V([...p, z]).applyMatrix4(m[part]), pts = [];
+    // A point u above and f in front of a centre, measured along the tube
+    const off = (c, u, f) => new T.Vector3(c.x + up[0] * u + up[1] * f, c.y + up[1] * u - up[0] * f, c.z);
+    if (line.drum) {
+      const c = V([-136, 145.65, line.drum]), r = SPOOL_R + 1;
+      for (let i = 0; i < LINE_N - 2; i++) {       // round the back of the drum and off the top
+        const t = (1 - i / (LINE_N - 3)) * Math.PI;
+        pts.push(off(c, Math.cos(t) * r, -Math.sin(t) * r));
       }
-      pts.push(put(tail, q, z));
+      pts.push(put('x3', [265.3, 261.5], line.hole), put('x3', [267.3, 255.5], line.hole));
+      return pts;
+    }
+    const a = put(...line.from), b = put(...line.round), r = 5.5;
+    for (let i = 0; i < 8; i++) { const t = (1 - i / 7) * Math.PI; pts.push(off(a, Math.cos(t) * r * line.side, -Math.sin(t) * r)); }
+    for (let i = 0; i < 8; i++) { const t = i / 7 * Math.PI; pts.push(off(b, Math.cos(t) * r * line.side, Math.sin(t) * r)); }
+    pts.push(put(...line.to));
+    return pts;
+  }
+
+  run(m, lift) {
+    const a = (lift + REST) * RAD, up = [-Math.sin(a), Math.cos(a)];
+    let o = 0;
+    for (const line of LINES) {
+      const pts = this.path(line, m, up);
       pts.forEach((v, i) => {
         const d = (pts[i + 1] || v).clone().sub(pts[i - 1] || v).normalize();
-        for (let j = 0; j < 6; j++) {
-          const t = j / 3 * Math.PI, s = Math.cos(t) * 1.1;
+        for (let j = 0; j < LINE_K; j++) {
+          const t = j / LINE_K * 2 * Math.PI, s = Math.cos(t) * 1.1;
           this.pos[o++] = v.x - d.y * s; this.pos[o++] = v.y + d.x * s; this.pos[o++] = v.z + Math.sin(t) * 1.1;
         }
       });
@@ -596,7 +615,7 @@ class RobotViewer extends HTMLElement {
     this.tags.forEach(t => { t.hidden = !home; });
     this.hint.hidden = false;
     this.hint.textContent = home ? 'Pick a subsystem, drag to rotate, pinch to zoom' : `${v.label}. Drag to rotate, pinch to zoom`;
-    this.resetZoom();
+    if (home || !this.held) this.resetZoom();
     this.wide = this.stage.clientWidth / this.stage.clientHeight;
     const at = V(v.at), pull = this.wide < 1.3 ? 1.3 / this.wide : 1;    // stand further back on tall screens
     this.fly = { cam: at.clone().add(V(v.cam).sub(at).multiplyScalar(pull)), at };
@@ -635,8 +654,17 @@ class RobotViewer extends HTMLElement {
 
   tick(dt) {
     if (this.view === 'hang' && this.anim && this.anim.t > 0) dt *= pace(this.anim.t);
+    // A light zoom eases back to 100% while an animation plays, once the visitor stops pinching
+    const z = this.view2d;
+    if (this.anim && z.z !== 1 && !this.held && !this.zooming) {
+      const old = 1 - 1 / z.z, next = 1 + (z.z - 1) * (calm ? 0 : Math.exp(-dt * 6));
+      z.z = Math.abs(next - 1) < 0.002 ? 1 : next;
+      const f = (1 - 1 / z.z) / old;
+      z.x *= f; z.y *= f;
+      this.applyZoom();
+    }
     // Camera glides, then hands over to the drag controls
-    if (this.fly) {
+    if (this.fly && !this.held) {
       const k = 1 - Math.exp(-dt * 4.5);
       this.camera.position.lerp(this.fly.cam, k);
       this.controls.target.lerp(this.fly.at, k);
@@ -760,11 +788,16 @@ class RobotViewer extends HTMLElement {
     this.applyZoom();
     this.badge.textContent = `${Math.round(v.z * 100)}%`;
     this.badge.classList.add('is-on');
+    this.zooming = true;
     clearTimeout(this.badgeTimer);
-    this.badgeTimer = setTimeout(() => this.badge.classList.remove('is-on'), 1000);
+    this.badgeTimer = setTimeout(() => { this.zooming = false; this.badge.classList.remove('is-on'); }, 1000);
   }
 
+  get held() { return this.view2d.z > HOLD; }
+
   resetZoom() {
+    this.zooming = false;
+    clearTimeout(this.badgeTimer);
     this.view2d = { z: 1, x: 0, y: 0 };
     this.badge.classList.remove('is-on');
     this.applyZoom();
@@ -781,7 +814,7 @@ class RobotViewer extends HTMLElement {
      from whichever side the visitor has turned to --- */
   frame(dt, snap) {
     const v = VIEWS[this.view];
-    if (!v.follow) return;
+    if (!v.follow || this.held) return;
     this.fly = null;
     const cam = this.camera, at = this.controls.target;
     const dir = cam.position.clone().sub(at);
@@ -817,7 +850,7 @@ class RobotViewer extends HTMLElement {
     const turn = this.spin || 0, pto = s.pto === 1 ? turn : 0, arm = RAISED * (1 - s.pto), [horn, link] = linkage(arm);
     // The arm's chain has 42 teeth against the motor's 14. The spool turns with the arm, plus
     // whatever winds in enough string; a 40:28 belt and 24, 36 and 30 tooth gears drive it.
-    const spool = s.lift + s.reach * 165 / SPOOL_R / RAD, out40 = spool * 40 / 28, gear = -out40 * 24 / 36;
+    const spool = s.lift - s.reach * TRAVEL / SPOOL_R / RAD, out40 = spool * 40 / 28, gear = -out40 * 24 / 36;
     const amount = {
       spool, bxOut: out40, bxA: gear, bxB: gear, bxIdle: -gear * 36 / 30, pvMotor: s.lift * 3,
       boom: s.lift, x1: s.reach, x2: s.reach, x3: s.reach,
@@ -859,7 +892,7 @@ class RobotViewer extends HTMLElement {
     if (this.wound !== s.lift + s.reach * 1000) {
       this.wound = s.lift + s.reach * 1000;
       this.chain.run(s.lift);
-      this.armBelt.run((s.lift + s.reach * 165 / SPOOL_R / RAD) * 40 / 28);
+      this.armBelt.run((s.lift - s.reach * TRAVEL / SPOOL_R / RAD) * 40 / 28);
       this.cable.run(m, s.lift);
     }
     for (const name in m) m[name].premultiply(body);
