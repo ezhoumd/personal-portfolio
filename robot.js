@@ -410,12 +410,15 @@ class RobotViewer extends HTMLElement {
         </svg>
         ${['drive', 'arm', 'hang'].map(k => `<button type="button" class="rv-tag" data-k="${k}" hidden>${VIEWS[k].label}</button>`).join('')}
         <div class="rv-card" role="status"></div>
+        <output class="rv-zoom" aria-live="off"></output>
         <p class="cad-hint" aria-live="polite" hidden></p>
       </div>`;
     const $ = s => this.querySelector(s);
     this.stage = $('.cad-stage');
     [this.loadBtn, this.back, this.replay, this.lines, this.hint] = ['.cad-load', '.rv-back', '.rv-replay', '.rv-lines', '.cad-hint'].map($);
     this.card = $('.rv-card');
+    this.badge = $('.rv-zoom');
+    this.view2d = { z: 1, x: 0, y: 0 };
     this.tags = [...this.querySelectorAll('.rv-tag')];
     this.loadBtn.addEventListener('click', () => this.load());
     this.back.addEventListener('click', () => { const k = this.view; this.show('home'); this.tags.find(t => t.dataset.k === k)?.focus({ preventScroll: true }); });
@@ -507,7 +510,8 @@ class RobotViewer extends HTMLElement {
         const clear = o.material.opacity < 1;      // polycarbonate
         o.material = o.material.clone();
         o.material.userData.full = o.material.opacity;
-        o.material.side = T.DoubleSide;
+        // Clear sheets show only the face toward the camera; with both, the two trade places and flash
+        o.material.side = clear ? T.FrontSide : T.DoubleSide;
         o.material.forceSinglePass = true;
         Object.assign(o.material, back, { onBeforeCompile: fadeable });
         o.receiveShadow = !clear;
@@ -543,6 +547,7 @@ class RobotViewer extends HTMLElement {
     c.enablePan = c.enableZoom = false;
     c.enableDamping = !calm;
     r.domElement.style.touchAction = 'pan-y';
+    this.zoomControls();
     c.addEventListener('change', () => { this.dirty = true; });
     c.addEventListener('start', () => { this.fly = null; this.turned = true; });
 
@@ -590,7 +595,8 @@ class RobotViewer extends HTMLElement {
     this.lines.toggleAttribute('hidden', !home);
     this.tags.forEach(t => { t.hidden = !home; });
     this.hint.hidden = false;
-    this.hint.textContent = home ? 'Pick a subsystem, or drag to rotate' : `${v.label}. Drag to rotate`;
+    this.hint.textContent = home ? 'Pick a subsystem, drag to rotate, pinch to zoom' : `${v.label}. Drag to rotate, pinch to zoom`;
+    this.resetZoom();
     this.wide = this.stage.clientWidth / this.stage.clientHeight;
     const at = V(v.at), pull = this.wide < 1.3 ? 1.3 / this.wide : 1;    // stand further back on tall screens
     this.fly = { cam: at.clone().add(V(v.cam).sub(at).multiplyScalar(pull)), at };
@@ -698,6 +704,77 @@ class RobotViewer extends HTMLElement {
       this.anim = null;
       this.replay.hidden = a.home || !a.steps.length;
     }
+  }
+
+  /* --- Zoom: magnifies the picture around the cursor, on top of whatever the
+     camera is doing. Pinch, or Cmd/Ctrl + scroll; a plain scroll still moves the page --- */
+  zoomControls() {
+    const stage = this.stage, opts = { passive: false };
+    stage.addEventListener('wheel', e => {
+      if (!e.ctrlKey && !e.metaKey) return;       // browsers report a trackpad pinch as Ctrl + scroll
+      e.preventDefault();
+      const px = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+      this.zoomBy(Math.exp(-Math.max(-60, Math.min(60, px)) * 0.008), e.clientX, e.clientY);
+    }, opts);
+    // Safari's trackpad pinch
+    let scale = 1;
+    stage.addEventListener('gesturestart', e => { e.preventDefault(); scale = 1; }, opts);
+    stage.addEventListener('gesturechange', e => {
+      e.preventDefault();
+      if (this.touching) return;
+      this.zoomBy(e.scale / scale, e.clientX, e.clientY);
+      scale = e.scale;
+    }, opts);
+    // Two fingers on a touchscreen
+    let gap = 0;
+    const spread = ([a, b]) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    stage.addEventListener('touchstart', e => {
+      this.touching = true;
+      if (e.touches.length !== 2) return;
+      e.preventDefault();
+      gap = spread(e.touches);
+      this.controls.enabled = false;
+    }, opts);
+    stage.addEventListener('touchmove', e => {
+      if (e.touches.length !== 2 || !gap) return;
+      e.preventDefault();
+      const [a, b] = e.touches, now = spread(e.touches);
+      this.zoomBy(now / gap, (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
+      gap = now;
+    }, opts);
+    for (const end of ['touchend', 'touchcancel']) stage.addEventListener(end, e => {
+      if (e.touches.length < 2) gap = 0;
+      if (!e.touches.length) { this.touching = false; this.controls.enabled = true; }
+    });
+  }
+
+  zoomBy(k, clientX, clientY) {
+    const v = this.view2d, box = this.stage.getBoundingClientRect(), old = v.z;
+    const u = (clientX - box.left) / box.width, w = (clientY - box.top) / box.height;
+    v.z = Math.min(8, Math.max(0.5, old * k));
+    if (Math.abs(v.z - 1) < 0.004) v.z = 1;
+    // Keep the point under the cursor where it is; stay inside the full picture
+    const span = 1 / v.z, hold = (o, f) => span >= 1 ? (1 - span) / 2 : Math.min(1 - span, Math.max(0, o + f / old - f * span));
+    v.x = hold(v.x, u);
+    v.y = hold(v.y, w);
+    this.applyZoom();
+    this.badge.textContent = `${Math.round(v.z * 100)}%`;
+    this.badge.classList.add('is-on');
+    clearTimeout(this.badgeTimer);
+    this.badgeTimer = setTimeout(() => this.badge.classList.remove('is-on'), 1000);
+  }
+
+  resetZoom() {
+    this.view2d = { z: 1, x: 0, y: 0 };
+    this.badge.classList.remove('is-on');
+    this.applyZoom();
+  }
+
+  applyZoom() {
+    const { z, x, y } = this.view2d, w = this.stage.clientWidth, h = this.stage.clientHeight;
+    if (z === 1) { this.camera.clearViewOffset(); this.camera.updateProjectionMatrix(); }
+    else this.camera.setViewOffset(w, h, x * w, y * h, w / z, h / z);
+    this.dirty = true;
   }
 
   /* --- Following camera: keeps the chosen parts filling the frame as they move,
@@ -873,7 +950,7 @@ class RobotViewer extends HTMLElement {
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.renderer.setSize(w, h);
     this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
+    this.applyZoom();
     this.dirty = true;
   }
 }

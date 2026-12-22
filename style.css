@@ -2175,6 +2175,23 @@ cad-viewer:fullscreen .cad-stage { flex: 1; aspect-ratio: auto; }
 .rv-back { left: var(--s3); top: var(--s3); }
 .rv-replay { right: var(--s3); top: var(--s3); border-color: var(--border); }
 .rv-tag:hover, .rv-back:hover, .rv-replay:hover { background: var(--sage); border-color: var(--sage); color: #fff; }
+.rv-zoom {
+  position: absolute;
+  right: var(--s3);
+  top: var(--s3);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(30, 39, 47, 0.82);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.rv-zoom.is-on { opacity: 1; }
+.rv-replay:not([hidden]) ~ .rv-zoom { top: calc(var(--s3) + 48px); }   /* below the Replay button */
 .rv-tag[hidden], .rv-back[hidden], .rv-replay[hidden], .rv-lines[hidden] { display: none; }
 .rv-lines {
   position: absolute;
