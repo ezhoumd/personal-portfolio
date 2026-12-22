@@ -16,7 +16,7 @@ const path = require('path');
 const PROJECTS = require('./projects.js');
 
 const SITE = 'Ethan Zhou';
-const CSS_VERSION = 50;
+const CSS_VERSION = 51;
 
 const esc = s => String(s).replace(/[&<>"]/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -100,7 +100,7 @@ function page(p) {
   const cad = p.cad ? `
         <section class="project-cad">
           <h2 class="modal-section-heading">Interactive CAD &middot; ${esc(p.cad.label)}</h2>
-          <${p.cad.robot ? 'robot' : 'cad'}-viewer src="../${esc(p.cad.src)}" poster="../${esc(p.cad.poster)}" label="${esc(p.cad.label)}"${p.cad.rotate ? ` rotate="${esc(p.cad.rotate)}"` : ''}></${p.cad.robot ? 'robot' : 'cad'}-viewer>
+          <${p.cad.robot || 'cad'}-viewer src="../${esc(p.cad.src)}" poster="../${esc(p.cad.poster)}" label="${esc(p.cad.label)}"${p.cad.rotate ? ` rotate="${esc(p.cad.rotate)}"` : ''}></${p.cad.robot || 'cad'}-viewer>
         </section>` : '';
 
   // Sidebar only exists when there is something to put in it
@@ -188,7 +188,7 @@ ${p.hero === false ? cad : ''}${video}${gallery}${more}
 
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
   <script src="../site.js?v=${CSS_VERSION}"></script>${p.cad ? `
-  <script type="module" src="../${p.cad.robot ? 'robot' : 'viewer'}.js?v=${CSS_VERSION}"></script>` : ''}
+  <script type="module" src="../${p.cad.robot || 'viewer'}.js?v=${CSS_VERSION}"></script>` : ''}
 </body>
 </html>
 `;

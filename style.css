@@ -1857,7 +1857,8 @@ a.featured-card {
 .project-cad { margin-bottom: var(--s6); }
 
 cad-viewer,
-robot-viewer {
+robot-viewer,
+dugtrio-viewer {
   display: block;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -2171,6 +2172,7 @@ cad-viewer:fullscreen .cad-stage { flex: 1; aspect-ratio: auto; }
   border-radius: var(--radius-sm);
   cursor: pointer;
 }
+.project-layout + .project-cad { margin-top: var(--s6); }
 .rv-tag { left: 0; top: 0; white-space: nowrap; }
 /* Labels not opened yet breathe a soft glow; opening one settles it for good */
 .rv-tag::after {
@@ -2270,3 +2272,10 @@ cad-viewer:fullscreen .cad-stage { flex: 1; aspect-ratio: auto; }
   .rv-sparks { left: 35px; }
 }
 @media (prefers-reduced-motion: reduce) { .rv-card, .rv-card.is-up, .rv-card.is-done, .rv-cog, .is-done .rv-sparks i { animation: none; } }
+
+/* Four labels need more room than Blastoise's three on a phone */
+@media (max-width: 600px) {
+  dugtrio-viewer .cad-stage { aspect-ratio: 4 / 5; }
+  dugtrio-viewer .rv-tag { min-height: 34px; padding: 0 10px; font-size: 0.78rem; }
+  dugtrio-viewer .cad-hint { font-size: 0.68rem; white-space: nowrap; }
+}

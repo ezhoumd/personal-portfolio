@@ -25,72 +25,20 @@ const PROJECTS = [
     blurb: "The world's only robot with three shooters on a turret — three independent flywheels fire at once instead of bottlenecking on sorting.",
     title: 'Dugtrio',
     year: '2025–26',
-    wip: true,
     meta: 'FTC DECODE · Team 6417 Blu Cru',
     cats: ['mechatronics', 'controls', 'mechanical'],
     tags: [['Mechatronics','mechatronics'], ['Controls','controls']],
     img: 'images/web/dugtrio.jpg',
-    cad: { src: 'models/dugtrio.glb', poster: 'images/web/dugtrio-cad.webp', label: 'Dugtrio' },
-    summary: "The world's only robot with three shooters mounted on a turret. Where most teams shoot one ball at a time and bottleneck on sorting, Dugtrio fires three at once — or completes a motif deliberately — using three independent flywheels.",
-    points: [
-      'Placed 2nd out of 8,000+ teams globally and 1st in the US',
-      '1st in the Chesapeake region · FTC Worlds Inspire Award',
-      'Led mechanical design and fabrication across 150+ iterations'
-    ],
+    clip: 'clips/dugtrio.mp4',
+    cad: { robot: 'dugtrio', src: 'models/dugtrio.glb', poster: 'images/web/dugtrio-cad.webp', label: 'Dugtrio' },
+    hero: false,
+    summary: "The only robot in the world with three shooters on a turret. Three independent flywheels fire three balls at once, and the turret auto-aims them at the goal. I solely owned the drivetrain, the turret, and the electronics systems.",
+    // video: { id: 'YOUTUBE_ID', start: 0, title: '' },   // waiting on the link
     stats: [
-      ['2nd', 'in the world'],
-      ['3', 'independent flywheels'],
-      ['150+', 'design iterations'],
-      ['90%', 'more artifacts scored (V2)']
-    ],
-    sections: [
-      {
-        heading: 'Triple Flywheel Shooter',
-        points: [
-          'Three independent flywheels allow shooting from any distance — three shots at once, or meticulous motif completion',
-          'Steel flywheels add rotational inertia, preserving speed and increasing shot consistency',
-          'Independent flywheels increased accuracy by 40%',
-          'Linked hoods freed up servos for tilt, making the turret 70% faster',
-          'Custom "rider bearings" reduce friction; sprung wiring permits full 360° rotation'
-        ]
-      },
-      {
-        heading: 'Intake & Transfer',
-        points: [
-          'Full-bot-width intake with an optimized ramp profile that removes dead zones — "touch it, own it"',
-          'Intake geometry forces artifacts to auto-align, giving the driver room for error',
-          'V2 went channel-less with custom molded mecanum rollers and Teflon: over 70% faster pickup',
-          'Countersprung elevator linkage balances gravity — V2 needs less than half the torque of V1',
-          'Surgical tubing acts as a one-way door; a virtual four-bar kicker keeps the transfer short enough to turret while moving'
-        ]
-      },
-      {
-        heading: 'Drivetrain & Endgame',
-        points: [
-          'A 50 lb six-wheel drivetrain, chosen over mecanum through tradeoff analysis — getting pushed while shooting three artifacts was the key risk',
-          'Central traction wheels provide pushing power; omni-wheels keep turning smooth',
-          'Two-stage serpentine belt drive allows tighter packaging, with motors low to reduce center of mass',
-          'Endgame tilt uses a 1:8 gearbox to tilt the 50 lb robot, doubles as a parking brake, and overcenters to stay up even without power'
-        ]
-      },
-      {
-        heading: 'Software & Controls',
-        points: [
-          'Auto-aim for both turret and shooter using linear interpolation',
-          'Custom AI ball detection enables driverless intaking',
-          'Custom Pure Pursuit pathing algorithm developed for the six-wheel drive'
-        ]
-      },
-      {
-        heading: 'Design Process',
-        points: [
-          'Requirements analysis drove every subsystem — each game observation mapped to a design consequence',
-          'Brainstorming sprints and 12+ prototypes in PLA, polycarbonate, and cardboard',
-          'Finite Element Analysis optimized pocketing to reduce deformation by 4x',
-          'Multibody modeling and master sketches in Onshape enabled fast top-down changes',
-          'Failure Mode and Effects Analysis after each competition; version control enabled experimentation'
-        ]
-      }
+      ['2nd in the world', 'Of 8,000+ FTC teams, and 1st in the US'],
+      ['Worlds Division Inspire Winner', 'Top award, given to 6 of 8,000+ teams'],
+      ['Team USA Qualification', 'FIRST Global Challenge'],
+      ['Chesapeake Inspire Winner', 'Top award in a region of 250+ teams']
     ],
     links: [
       { label: 'Files', url: '' }
@@ -106,7 +54,7 @@ const PROJECTS = [
     tags: [['Mechatronics','mechatronics'], ['Controls','controls']],
     img: 'images/web/blastoise.jpg',
     clip: 'clips/blastoise.mp4',
-    cad: { robot: true, src: 'models/blastoise.glb', poster: 'images/web/blastoise-cad.webp', label: 'Blastoise' },
+    cad: { robot: 'robot', src: 'models/blastoise.glb', poster: 'images/web/blastoise-cad.webp', label: 'Blastoise' },
     hero: false,
     summary: 'I designed and built Blastoise with my team for the 2024–25 FTC season. I fully owned the design and hardware of its rebuild for the Multinational Tech Invitational (MTI), an event for the top 40 teams in the world. The rebuild added 3 new mechanisms and 8 degrees of freedom.',
     figure: { src: 'images/web/blastoise-labels.webp', w: 1364, h: 1060, alt: 'Labelled CAD render: active intake with clamping latch, 3-stage telescoping tube with 34 inches of extension, chain-driven pivot, 2-stage hanger, and custom drivetrain', caption: 'Subsystem overview of Wartortle, our States robot.' },

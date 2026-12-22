@@ -1,5 +1,6 @@
 /* ================================================================
-   robot.js — <robot-viewer>, the articulated Blastoise model.
+   robot.js — <robot-viewer>, the articulated Blastoise model, and the
+   viewer it shares with the other robots.
 
    models/blastoise.glb holds one node per rigid group, all drawn in the
    robot's own coordinates (millimetres, Y up) at the CAD's rest pose.
@@ -414,9 +415,15 @@ function blend(a, b, k) {
   return new T.Matrix4().compose(pa.lerp(pb, k), qa.slerp(qb, k), sc);
 }
 
-class RobotViewer extends HTMLElement {
+// Shared by every robot. Another robot extends this and overrides views, sunAt, build(),
+// props() and pose() (see dugtrio.js).
+export class RobotViewer extends HTMLElement {
+  get views() { return VIEWS; }
+  get sunAt() { return [60, 420, -181]; }      // middle of the shadowed area
+
   connectedCallback() {
     if (this.stage) return;
+    const keys = Object.keys(this.views).filter(k => k !== 'home');
     this.innerHTML = `
       <div class="cad-stage">
         <img class="cad-poster" src="${this.getAttribute('poster')}" alt="CAD render of ${this.getAttribute('label')}">
@@ -425,9 +432,9 @@ class RobotViewer extends HTMLElement {
         <button type="button" class="rv-replay" hidden>Replay</button>
         <svg class="rv-lines" aria-hidden="true" hidden>
           <defs><marker id="rv-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z"/></marker></defs>
-          ${['drive', 'arm', 'hang'].map(k => `<line data-k="${k}" marker-end="url(#rv-tip)"/>`).join('')}
+          ${keys.map(k => `<line data-k="${k}" marker-end="url(#rv-tip)"/>`).join('')}
         </svg>
-        ${['drive', 'arm', 'hang'].map(k => `<button type="button" class="rv-tag" data-k="${k}" hidden>${VIEWS[k].label}</button>`).join('')}
+        ${keys.map(k => `<button type="button" class="rv-tag" data-k="${k}" hidden>${this.views[k].label}</button>`).join('')}
         <div class="rv-card" role="status"></div>
         <output class="rv-zoom" aria-live="off"></output>
         <p class="cad-hint" aria-live="polite" hidden></p>
@@ -478,8 +485,8 @@ class RobotViewer extends HTMLElement {
     // Key light over the left shoulder, so top, front and side each read as a different
     // shade; it casts the shadows. A weak cool light lifts the far side.
     const sun = new T.DirectionalLight(0xfff4e2, 3.4), fill = new T.DirectionalLight(0xcfe2ff, 0.55);
-    sun.target.position.set(60, 420, -181);
-    sun.position.set(-420, 1450, 520);
+    sun.target.position.set(...this.sunAt);
+    sun.position.set(-480, 1030, 701).add(sun.target.position);
     fill.position.set(4, 1, 1);
     sun.castShadow = true;
     const res = matchMedia('(max-width: 700px)').matches ? 1024 : 2048;
@@ -493,25 +500,12 @@ class RobotViewer extends HTMLElement {
     this.parts = {};
     const back = { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };   // sits surfaces just behind their outlines
     const veil = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide, ...back });
-    const rubber = new T.MeshStandardMaterial({ color: 0x17181a, roughness: 0.85, flatShading: true });
     // Solid materials normally ignore opacity, and switching them over rebuilds the shader,
     // which stutters. Reading opacity always lets a part fade at any time.
     const fadeable = shader => {
       shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', 'gl_FragColor = vec4(outgoingLight, diffuseColor.a);');
     };
-    const loops = new T.Group();
-    loops.name = 'belts';
-    this.belts = [[-10, -4], [-356, -350]].flatMap(([z0, z1]) => [
-      new Belt([59.9, 25.3], [142.5, 42], z0, z1, VALLEY[0]), new Belt([15.9, 25.3], [-145.5, 42], z0, z1, VALLEY[1]),
-    ]);
-    this.belts.forEach(b => loops.add(new T.Mesh(b.geometry, rubber)));
-    const extra = (name, geometry, mat) => { const m = new T.Mesh(geometry, mat); m.name = name; m.frustumCulled = false; return m; };
-    this.armBelt = new Belt([-24.85, 52.75], [-136, 145.65], -51, -42.6, 0, 13, 18.5, 3);
-    this.chain = new Chain(-224.26);
-    this.cable = new Cable();
-    const steel = new T.MeshStandardMaterial({ color: 0x8b9096, metalness: 0.55, roughness: 0.4, flatShading: true });
-    const twine = new T.MeshStandardMaterial({ color: 0xc2562d, roughness: 0.8, flatShading: true });
-    for (const node of [...model.children, loops, extra('armbelt', this.armBelt.geometry, rubber), extra('chain', this.chain.geometry, steel), extra('cable', this.cable.geometry, twine)]) {
+    for (const node of [...model.children, ...this.build()]) {
       const g = this.parts[node.name] = new T.Group();
       g.matrixAutoUpdate = false;
       g.add(node);
@@ -578,8 +572,8 @@ class RobotViewer extends HTMLElement {
     this.state = { ...REST_POSE };
     this.swing = 0;
     this.view = 'home';
-    this.camera.position.copy(V(VIEWS.home.cam));
-    c.target.copy(V(VIEWS.home.at));
+    this.camera.position.copy(V(this.views.home.cam));
+    c.target.copy(V(this.views.home.at));
     this.pose();
     r.compile(scene, this.camera);
     this.show('home', true);
@@ -601,9 +595,27 @@ class RobotViewer extends HTMLElement {
     });
   }
 
+  // Moving parts that are built here rather than loaded
+  build() {
+    const rubber = new T.MeshStandardMaterial({ color: 0x17181a, roughness: 0.85, flatShading: true });
+    const loops = new T.Group();
+    loops.name = 'belts';
+    this.belts = [[-10, -4], [-356, -350]].flatMap(([z0, z1]) => [
+      new Belt([59.9, 25.3], [142.5, 42], z0, z1, VALLEY[0]), new Belt([15.9, 25.3], [-145.5, 42], z0, z1, VALLEY[1]),
+    ]);
+    this.belts.forEach(b => loops.add(new T.Mesh(b.geometry, rubber)));
+    const extra = (name, geometry, mat) => { const m = new T.Mesh(geometry, mat); m.name = name; m.frustumCulled = false; return m; };
+    this.armBelt = new Belt([-24.85, 52.75], [-136, 145.65], -51, -42.6, 0, 13, 18.5, 3);
+    this.chain = new Chain(-224.26);
+    this.cable = new Cable();
+    const steel = new T.MeshStandardMaterial({ color: 0x8b9096, metalness: 0.55, roughness: 0.4, flatShading: true });
+    const twine = new T.MeshStandardMaterial({ color: 0xc2562d, roughness: 0.8, flatShading: true });
+    return [loops, extra('armbelt', this.armBelt.geometry, rubber), extra('chain', this.chain.geometry, steel), extra('cable', this.cable.geometry, twine)];
+  }
+
   /* --- Choosing a subsystem --- */
   show(k, instant) {
-    const v = VIEWS[k];
+    const v = this.views[k];
     this.view = k;
     this.rate = 0;
     this.clock(null);
@@ -644,7 +656,7 @@ class RobotViewer extends HTMLElement {
   }
 
   play() {
-    const { steps, end = Math.max(0, ...steps.map(s => s[4])) } = VIEWS[this.view];
+    const { steps, end = Math.max(0, ...steps.map(s => s[4])) } = this.views[this.view];
     this.spin = this.rate = this.swing = 0;
     this.clock(null);
     this.replay.hidden = true;
@@ -672,7 +684,7 @@ class RobotViewer extends HTMLElement {
       this.dirty = true;
     }
     // Everything outside the chosen subsystem drops to 25%
-    const view = VIEWS[this.view], now = this.anim ? this.anim.t : 1e9;
+    const view = this.views[this.view], now = this.anim ? this.anim.t : 1e9;
     const shown = (view.reveal || []).filter(q => now >= q[0]).map(q => q[1]);
     const keep = shown.includes('all') ? null : view.parts && [...view.parts, ...shown.flat()];
     for (const [name, g] of Object.entries(this.parts)) {
@@ -691,8 +703,8 @@ class RobotViewer extends HTMLElement {
       this.dirty = true;
     }
     // The bars fade in once the slides are above them
-    const mat = this.propMats[0], want = now >= view.barsAt ? 1 : 0;
-    if (mat.opacity !== want) {
+    const mat = this.propMats?.[0], want = now >= view.barsAt ? 1 : 0;
+    if (mat && mat.opacity !== want) {
       const o = calm ? want : mat.opacity + Math.sign(want - mat.opacity) * Math.min(dt * 2.5, Math.abs(want - mat.opacity));
       for (const p of this.propMats) { p.opacity = o; p.transparent = o < 1; p.needsUpdate = true; }
       this.bars.visible = o > 0;
@@ -813,7 +825,7 @@ class RobotViewer extends HTMLElement {
   /* --- Following camera: keeps the chosen parts filling the frame as they move,
      from whichever side the visitor has turned to --- */
   frame(dt, snap) {
-    const v = VIEWS[this.view];
+    const v = this.views[this.view];
     if (!v.follow || this.held) return;
     this.fly = null;
     const cam = this.camera, at = this.controls.target;
@@ -965,7 +977,7 @@ class RobotViewer extends HTMLElement {
     const { clientWidth: w, clientHeight: h } = this.stage;
     const f = Math.min(1, w / 760);
     for (const t of this.tags) {
-      const v = VIEWS[t.dataset.k];
+      const v = this.views[t.dataset.k];
       const p = V(v.anchor).applyMatrix4(this.parts[v.on].matrix).project(this.camera);
       const x = (p.x + 1) / 2 * w, y = (1 - p.y) / 2 * h;
       const hw = t.offsetWidth / 2, hh = t.offsetHeight / 2;
