@@ -42,10 +42,21 @@ const TOWERS = ['hL1', 'hL2', 'hL3', 'hR1', 'hR2', 'hR3', 'wL', 'wR', 'cords'];
 const BASE = ['tBase', 'tPin', 'tMot', 'tDrive', 'ring'];
 const WHEELS = ['wLF', 'wLB', 'wRF', 'wRB'], DRIVE = [...WHEELS, 'mLF', 'mLB', 'mRF', 'mRB', 'drive', 'odo', 'driveBelts'];
 
-// Folded: arm level, claw straight ahead, slides out just enough for the wrist to clear them
-const FOLD = { lift: LEVEL, reach: 40, bend: 41.3, wrist: -90, roll: -81.8 };
-// Pixels square to the backdrop, solved from the joint axes above
-const PLACE = { yaw: 29.98, lift: 10.58, reach: 325.3, bend: 41.69, wrist: -111.4, roll: -81.33 };
+/* Arm & Claw poses, solved from the joint axes above so the claw lies flat on the floor to pick up
+   and flat on the backdrop to place. The backdrop stands off to one side, so the mini turret (bend) squares up to it. */
+const SPIN = 150;                                      // the pixels lie this far round from the backdrop
+const HOVER = { yaw: 39.44 - SPIN, lift: -43.68, reach: 181.96, bend: 9.83, wrist: -102.74, roll: -69.76 };
+const GRAB = { yaw: 39.67 - SPIN, lift: -52.78, reach: 213.52, bend: 7.74, wrist: -110.23, roll: -64.26 };
+const CARRY = { yaw: 39.67 - SPIN, lift: -4, reach: 90, bend: 24, wrist: -78, roll: -88 };
+const NEAR = { yaw: 7.2, lift: 14.04, reach: 273.74, bend: 53.87, wrist: -109.16, roll: -66.19 };
+const PLACE = { yaw: 9.94, lift: 7.47, reach: 299.87, bend: 52.97, wrist: -115.33, roll: -69.25 };
+const DONE = { yaw: 7.2, lift: -4, reach: 60, bend: 34, wrist: -66, roll: -58 };
+// Joint steps through a list of poses: [pose, from, until, { joint: [from, until] }]
+const path = (start, ...legs) => legs.flatMap(([to, t0, t1, own = {}], i) => Object.keys(to).map(p => {
+  const from = i ? legs[i - 1][0] : start;
+  return [p, from[p], to[p], ...(own[p] || [t0, t1])];
+}));
+const SEAT = 12.7;                                     // pixels ride this far down the claw, flush with its lower plates
 const PIXELS = [102.75, 316.55, 143.65];               // midpoint of the pair in the claw
 const SLOPE = 60;                                      // backdrop angle
 // At ease: arm a little up, wrist hanging and part turned. Used whenever the claw is not working
@@ -58,16 +69,21 @@ const VIEWS = {
   home: { cam: [960, 640, 480], at: [-75, 225, 5] },
   arm: {
     label: 'Arm & Claw', parts: [...SLIDE, ...WRIST, ...PIVOTS, 'turn'], cam: [330, 620, 1230], at: [60, 330, 0],
-    // Swings round from behind, shows each joint, then sets two pixels on the backdrop
+    // Picks two pixels off the floor, swings round, reaches out and leaves them on the backdrop
     steps: [
-      ['yaw', SQUARE - 200, PLACE.yaw, 0.3, 2.3], ['lift', LEVEL, PLACE.lift, 0.8, 2.4], ['reach', FOLD.reach, PLACE.reach, 1.7, 3.6],
-      ['bend', FOLD.bend, FOLD.bend + 55, 2.3, 3], ['bend', FOLD.bend + 55, PLACE.bend, 3.05, 3.9],
-      ['wrist', FOLD.wrist, -50, 2.0, 2.9], ['wrist', -50, PLACE.wrist, 3, 4.1],
-      ['roll', FOLD.roll - 360, PLACE.roll, 2.2, 4.3],
-      ['board', 0, 1, 1.4, 2.2], ['claw', 0, 1, 4.7, 5.1], ['stick', 0, 1, 4.75, 4.76],
-      ['reach', PLACE.reach, 120, 5.3, 6.5], ['wrist', PLACE.wrist, FOLD.wrist, 5.9, 7], ['claw', 1, 0, 6.2, 6.8], ['lift', PLACE.lift, 0, 5.8, 7],
+      ['laid', 1, 1, 0, 0.1], ['floor', 1, 1, 0, 0.1], ['claw', 1, 1, 0, 0.1],
+      ...path(HOVER,
+        [GRAB, 0.2, 1.2],
+        [CARRY, 1.8, 3.1, { yaw: [1.8, 1.9], reach: [2, 3.2], wrist: [2.1, 3.2], roll: [2.2, 3.3], bend: [2.2, 3.4] }],
+        [NEAR, 3.5, 5.2, { yaw: [2.5, 4.6], lift: [3.5, 4.8], reach: [3.7, 5.2], bend: [3.6, 5], wrist: [3.6, 5.1], roll: [3.5, 5] }],
+        [PLACE, 5.25, 5.9], [NEAR, 6.7, 7.4], [DONE, 8, 9.3, { reach: [7.35, 8.5] }]),   // slides in first, so the claw clears the backdrop
+      ['claw', 1, 0, 1.25, 1.65], ['laid', 1, 0, 1.66, 1.67], ['board', 0, 1, 2.6, 3.4],
+      ['claw', 0, 1, 6.05, 6.5], ['stick', 0, 1, 6.04, 6.05], ['claw', 1, 0, 7.45, 8.1],
     ],
-    follow: true, focus: [[-9, [...WRIST, 'turn', 'boom'], [0.12, 0.42, 0.9], 5], [2.6, [...WRIST, 'boom', 'bars'], [-0.42, 0.36, 0.83], 2.4], [5.5, [...WRIST, 'turn', 'boom', 'bars'], [-0.3, 0.4, 0.86], 2.5]],
+    follow: true, focus: [
+      [-9, [...WRIST, 'boom'], [0.2, 0.5, 0.86], 5], [2.3, [...WRIST, 'turn', 'boom'], [0.05, 0.45, 0.9], 3],
+      [3.7, [...WRIST, 'boom', 'bars'], [-0.42, 0.36, 0.83], 2.4], [6.8, [...WRIST, 'turn', 'boom', 'bars'], [-0.3, 0.4, 0.86], 2.5],
+    ],
     on: 'j1', anchor: [55, 425, 60], tag: [190, -70], small: [60, -150],
   },
   turret: {
@@ -131,6 +147,15 @@ class SlideBelt {
     this.geometry.attributes.position.needsUpdate = true;
   }
 }
+
+// Part way from one placement to another
+const mix = (a, b, k) => {
+  if (k <= 0 || k >= 1) return k <= 0 ? a : b;
+  const p = [new T.Vector3(), new T.Vector3()], q = [new T.Quaternion(), new T.Quaternion()], one = new T.Vector3();
+  a.decompose(p[0], q[0], one);
+  b.decompose(p[1], q[1], one);
+  return new T.Matrix4().compose(p[0].lerp(p[1], k), q[0].slerp(q[1], k), one.set(1, 1, 1));
+};
 
 // Places a belt drawn in (first, second) coordinates and stretched along `third`
 const lay = (mesh, first, second, third) => {
@@ -209,9 +234,11 @@ class DavidViewer extends RobotViewer {
     // The board lies where the pixels' far faces end up
     this.placed = this.solve({ ...this.state0(), ...PLACE });
     const mid = V(PIXELS).applyMatrix4(this.placed.j3), into = V([Math.sin(SLOPE * RAD), -Math.cos(SLOPE * RAD), 0]);
-    this.gap = into.clone().multiplyScalar(13);        // the claw's lower plates keep the pixels this far off
+    this.seat = new T.Matrix4().makeTranslation(V(A).normalize().multiplyScalar(SEAT));
+    this.floored = this.solve({ ...this.state0(), ...GRAB }).j3.multiply(this.seat);
+    this.placed = this.placed.j3.multiply(this.seat);
     this.board = add(new T.CylinderGeometry(Math.SQRT1_2, Math.SQRT1_2, 1, 4).rotateY(Math.PI / 4).scale(620, 6, 380).rotateX(Math.PI / 2), 0x59636b, { flatShading: true });
-    this.board.position.copy(mid).addScaledVector(into, 13 + 6.4 + 3);
+    this.board.position.copy(mid).addScaledVector(into, SEAT + 6.4 + 3.4);
     this.board.rotation.set(SLOPE * RAD - Math.PI / 2, -Math.PI / 2, 0, 'YXZ');
     this.box = { arm: new T.Box3().setFromObject(this.board), hang: new T.Box3().setFromObject(this.bar).expandByPoint(this.ground.position) };
     this.bars = { userData: { box: this.box.arm }, matrix: new T.Matrix4() };
@@ -259,15 +286,14 @@ class DavidViewer extends RobotViewer {
     return m;
   }
 
-  // The hanging wrist is loose: it trails behind the turret, and swings with the robot on the bar
+  // The hanging wrist is loose: it trails behind the turret as it spins
   tick(dt) {
     super.tick(dt);
     const s = this.state, w = this.loose ??= { side: [0, 0], nod: [0, 0] }, on = !calm && (this.view === 'turret' || this.view === 'hang');
     this.rock = on && s.pull > 0 ? (this.rock || 0) + dt : 0;
-    const rate = on && dt ? (s.yaw - (this.wasYaw ?? s.yaw)) / dt : 0, sway = on && dt ? ((this.sway || 0) - (this.wasSway || 0)) / dt : 0;
+    const rate = on && dt ? (s.yaw - (this.wasYaw ?? s.yaw)) / dt : 0;
     this.wasYaw = s.yaw;
-    this.wasSway = this.sway;
-    const max = (v, m) => Math.max(-m, Math.min(m, v)), goal = { side: max(-rate * 0.05, 15), nod: max(Math.abs(rate) * 0.025, 8) + max(sway * 0.5, 14) };
+    const max = (v, m) => Math.max(-m, Math.min(m, v)), goal = { side: max(-rate * 0.05, 15), nod: max(Math.abs(rate) * 0.025, 8) };
     let moving = false;
     for (const k in w) {
       const q = w[k];
@@ -300,13 +326,15 @@ class DavidViewer extends RobotViewer {
     });
     // The robot backs up to the bar, rises on it, and swings a little once it is off the floor
     this.air = s.pull * (TOWER - HUNG);
-    const t = this.rock || 0, sway = this.sway = calm ? 0 : Math.sin(t * 3.7) * (1.3 + 4.2 * Math.exp(-t / 3.2)) * Math.min(1, this.air / 60);
+    const t = this.rock || 0, sway = calm ? 0 : Math.sin(t * 3.7) * (1.3 + 4.2 * Math.exp(-t / 3.2)) * Math.min(1, this.air / 60);
     const body = turnAbout([BAR.x, BAR.y + TOWER, 0], [0, 0, 1], sway)
       .multiply(new T.Matrix4().makeTranslation(s.away * 70, this.air, 0));
     const moved = s.away || s.pull;
-    // Let go, the pixels drop the last few millimetres onto the backdrop
-    const held = view === 'arm' && s.stick > 0;
-    if (held) m.pxA = m.pxB = new T.Matrix4().makeTranslation(this.gap).multiply(this.placed.j3);
+    // Pixels lie on the floor, ride in the claw, then stay on the backdrop
+    if (s.laid || s.stick || view === 'arm') {
+      const seat = view === 'arm' ? this.seat : new T.Matrix4(), held = m.j3.clone().multiply(seat);
+      m.pxA = m.pxB = s.stick ? mix(held, this.placed, s.stick) : mix(held, this.floored, s.laid);
+    }
     const props = [[this.board, view === 'arm' ? s.board : 0], [this.bar, view === 'hang' ? s.bar : 0]];
     for (const [o, k] of props) {
       o.visible = k > 0;
@@ -314,7 +342,8 @@ class DavidViewer extends RobotViewer {
       o.material.opacity = k;
       o.castShadow = k > 0.6;
     }
-    this.ground.visible = view === 'hang' && s.floor > 0;
+    this.ground.visible = (view === 'hang' || view === 'arm') && s.floor > 0;
+    this.ground.scale.setScalar(view === 'arm' ? 1.6 : 1);
     this.ground.material.opacity = 0.5 * s.floor;
     this.bars.userData.box = this.box[view] || this.box.arm;
     for (const [name, g] of Object.entries(this.parts)) {
