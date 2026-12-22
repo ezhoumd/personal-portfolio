@@ -14,6 +14,7 @@ const RAD = Math.PI / 180;
 // Without it, parts this fast seem to flicker and even run backwards. [how far back, opacity]
 const BLUR = [[0.25, 0.4], [0.5, 0.28], [0.75, 0.16]];
 const INTAKE = ['intake', 'iRoll', 'iNoodle', 'iDrop', 'iFlaps', ...BLUR.flatMap((_, i) => [`iFlapsBlur${i}`, `iRollBlur${i}`]), 'iJack', 'iMotor', 'iBelt', 'iBelt2', 'iChain', 'transfer'];
+const TILT = ['tilt', 'tCover', 'tPlate', 'tA', 'tB', 'tC', 'tD', 'tArm'];
 const DRIVE = ['wheels', 'dLA', 'dLB', 'dLC', 'dRA', 'dRB', 'dRC', 'mLA', 'mLC', 'mRA', 'mRC', 'dBelts'];
 
 const VIEWS = {
@@ -32,7 +33,11 @@ const VIEWS = {
     on: 'wheels', anchor: [-172, -40, 100], tag: [-120, 120], small: [-130, 100],
   },
   tilt: {
-    label: 'Endgame Tilt', parts: ['tilt'], cam: [-420, 480, 860], at: [70, 20, 150], steps: [],
+    label: 'Endgame Tilt', parts: TILT, cam: [560, 400, 420], at: [76, -42, 135],
+    // The cover clears, the gears run, the arms push off the floor, and the robot tips back
+    steps: [['tip', 0, 1, 0.9, 4.9], ['floor', 0, 1, 2.6, 3.4]], end: 5.8,
+    clear: { tCover: [-0.5, 4.6, 0.1], tPlate: [-0.5, 4.6, 0.1] }, reveal: [[4.4, 'all']], closeUp: 2.7,
+    follow: true, focus: [[-9, TILT, [0.72, 0.5, 0.42], 4], [2.7, 'all', [0.95, 0.15, 0.27], 2.2]],
     on: 'tilt', anchor: [30, -50, 170], tag: [-330, -30], small: [-65, 345],
   },
 };
@@ -256,6 +261,21 @@ const PATHS = [
   '-76,-18,520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0,0,-5,-1,0,-10,0,0,-13,0,0,-16,-1,0,-16,0,0,-17,0,0,-17,-1,0,-17,0,0,-18,0,0,-17,0,0,-18,0,3,-16,0,7,-15,1,11,-13,3,11,-8,7,11,-6,11,11,-4,12,9,-3,13,6,-2,9,6,-4,4,5,-4,3,3,-2,3,2,-3,3,1,-2,3,1,-2,3,2,-2,2,1,-2,3,1,-3,2,1,-2,2,1,-2,2,2,-3,2,1,-2,2,1,-3,2,2,-2,2,1,-3,2,2,-3,2,1,-3,2,1,-4,2,1,-4,3,1,-5,2,0,-6,3,0,-7,3,-2,-8,3,-3,-9,1,-3,-7,2,-4,-7,0,-3,-4,0,-2,-3,1,-2,-1,1,-1,-1,1,0,0,1,0,-1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0'
 ].map(p => { const v = p.split(',').map(Number); for (let i = 3; i < v.length; i++) v[i] += v[i - 3]; return v; });
 
+/* Endgame: a servo turns a 1:8 gear train, and the last shaft swings four arms with rollers on
+   the end. They push the floor away until the robot leans back on its rear wheels. The arms stop
+   just past straight down, so the weight holds them there with the power off. */
+const GEARS = { tA: [186.6, -47, 8], tB: [156.3, -36.6, -8], tC: [134.7, -47.1, 4], tD: [113.2, -36.6, -2], tArm: [91.6, -47.1, 1] };
+const SWING = 82, FLOOR = -80, WHEEL = 36.08;      // degrees; floor height; wheel radius
+const tipped = deg => {                            // the robot's lean, in degrees, with the arms at `deg`
+  const [z, y] = GEARS.tArm, a = -deg * RAD, dz = 35.2, dy = -11.45;
+  const rz = z + dz * Math.cos(a) - dy * Math.sin(a) - AXLE.A[0], ry = y + dz * Math.sin(a) + dy * Math.cos(a) - AXLE.A[1];
+  const need = 8 - WHEEL;                          // roller centre against the rear axle, both on the floor
+  let lo = 0, hi = 20;
+  if (ry > need) return 0;
+  for (let i = 0; i < 24; i++) { const q = (lo + hi) / 2; if (rz * Math.sin(q * RAD) + ry * Math.cos(q * RAD) < need) lo = q; else hi = q; }
+  return lo;
+};
+
 const spin = ([z, y], deg) => new T.Matrix4().makeTranslation(0, y, z)
   .multiply(new T.Matrix4().makeRotationX(deg * RAD)).multiply(new T.Matrix4().makeTranslation(0, -y, -z));
 // Smallest turn that brings a pulley's gap onto a belt tooth
@@ -331,6 +351,12 @@ class DugtrioViewer extends RobotViewer {
 
   // The balls, and the line each one leaves behind
   props(scene) {
+    this.ground = new T.Mesh(new T.CylinderGeometry(410, 410, 2, 96), new T.MeshStandardMaterial({ color: 0xb9ab8c, roughness: 1, transparent: true, opacity: 0, depthWrite: false }));
+    this.ground.position.set(45, FLOOR - 1, 130);
+    this.ground.receiveShadow = true;
+    this.ground.renderOrder = -1;
+    this.ground.visible = false;
+    scene.add(this.ground);
     const holes = [];
     for (let i = 0; i < 26; i++) {                 // evenly spread over the ball
       const y = 1 - (i + 0.5) / 13, r = Math.sqrt(1 - y * y), a = i * 2.39996;
@@ -406,6 +432,13 @@ class DugtrioViewer extends RobotViewer {
       this.blurs[i].run(a, balls, false);
       m[name] = lift.clone().multiply(spin(ROLL, a * 30 / 24 - set.iRoll));
     });
+    const { tip, floor } = this.state, arms = tip * SWING, lean = tipped(arms);
+    for (const k in GEARS) m[k] = spin(GEARS[k], arms * GEARS[k][2]);
+    // Leaning, the robot rides on its rear wheels, which sit 2 mm above the floor when level
+    const body = new T.Matrix4().makeTranslation(0, (FLOOR + WHEEL - AXLE.A[1]) * Math.min(1, lean), 0).multiply(spin(AXLE.A, -lean));
+    if (lean) for (const k in this.parts) m[k] = body.clone().multiply(m[k] || new T.Matrix4());
+    this.ground.visible = floor > 0;
+    this.ground.material.opacity = 0.5 * floor;
     for (const [name, g] of Object.entries(this.parts)) {
       if (m[name]) g.matrix.copy(m[name]); else g.matrix.identity();
       g.matrixWorldNeedsUpdate = true;

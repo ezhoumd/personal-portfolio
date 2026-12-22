@@ -171,7 +171,10 @@ const pace = t => t < 7 ? 1.7 : t < 10.4 ? 1.5 : Math.max(1, 1.5 - (t - 10.4) * 
 const ZOOM = matchMedia('(pointer: coarse)').matches ? 'pinch' : 'scroll';
 const HOLD = 1.25;           // zoomed in past this, the camera stays where the visitor put it
 const LEAD = 0.8;            // seconds to reach a sequence's starting pose
-const REST_POSE = { lift: 0, reach: 0, yaw: 0, bend: 0, wrist: 0, roll: 0, claw: 0, slides: 0, clap: 0, latch: 0, grab: 0, pto: 0, bar: 0, plumb: 0, pull: 0 };
+const REST_POSE = {
+  lift: 0, reach: 0, yaw: 0, bend: 0, wrist: 0, roll: 0, claw: 0, slides: 0, clap: 0, latch: 0, grab: 0, pto: 0, bar: 0, plumb: 0, pull: 0,
+  tip: 0, floor: 0,   // Dugtrio's endgame
+};
 
 // Drive belts, built here because the CAD's are single solids: a toothed loop
 // around the motor pulley (a) and the wheel pulley (b) that can run
@@ -693,7 +696,8 @@ export class RobotViewer extends HTMLElement {
     const shown = (view.reveal || []).filter(q => now >= q[0]).map(q => q[1]);
     const keep = shown.includes('all') ? null : view.parts && [...view.parts, ...shown.flat()];
     for (const [name, g] of Object.entries(this.parts)) {
-      const goal = !keep || keep.includes(name) ? 1 : 0.25, u = g.userData;
+      const c = view.clear?.[name];                  // [from, until, opacity]: a cover that turns see-through
+      const goal = c && now >= c[0] && now < c[1] ? c[2] : !keep || keep.includes(name) ? 1 : now < view.closeUp ? 0.07 : 0.25, u = g.userData;
       if (u.fade === goal) continue;
       const step = calm ? 1 : dt * 2.2;
       u.fade = u.fade < goal ? Math.min(goal, u.fade + step) : Math.max(goal, u.fade - step);
