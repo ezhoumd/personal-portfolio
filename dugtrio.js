@@ -22,7 +22,7 @@ const TILT = ['tilt', 'tCover', 'tPlate', 'tBrackets', 'tA', 'tB', 'tC', 'tD', '
 const DRIVE = ['wheels', 'dLA', 'dLB', 'dLC', 'dRA', 'dRB', 'dRC', 'mLA', 'mLC', 'mRA', 'mRC', 'dBelts'];
 
 // The turret, in degrees from the way the CAD shows it: square to the robot, and aimed to fire
-const SQUARE = 30, AIM = -20, INTRO = 0.9, HOLD = 35, FIRE = ['kick', HOLD, 100, 5.9, 6.15];
+const SQUARE = 30.48, AIM = -20, INTRO = 0.9, HOLD = 35, FIRE = ['kick', HOLD, 100, 5.9, 6.15];
 
 const VIEWS = {
   home: { cam: [-735, 690, 1175], at: [45, 128, 170] },
@@ -38,7 +38,7 @@ const VIEWS = {
       ].map(([p, a, b, t0, t1]) => [p, a, b, t0 + INTRO, t1 + INTRO]),
     ], end: 9.5, spinFrom: -9, speed: 430,
     clear: { sCup: [-0.5, 7.8, 0.1], transfer: [2.8, 5.2, 0], turret: [-0.5, 5.2, 0.12, false], gBox: [-0.5, 5.2, 0.12, false] },
-    closeUp: 5.2, reveal: [[2.1, [...LIFT, ...NOODLES]], [5.35, 'all']],
+    closeUp: 5.2, reveal: [[2.1, LIFT], [5.35, 'all']],
     follow: true, focus: [
       [-9, ['bars'], [0.66, 0.5, -0.56], 5], [2, ['turret'], [-0.55, 0.5, -0.67], 4.5], [2.35, ['turret', 'lift'], [-0.86, 0.16, 0.5], 4],
       [2.95, ['bars'], [-0.84, -0.12, 0.42], 3.5], [3.95, ['bars'], [-0.88, -0.14, -0.46], 4.5], [5.2, ['turret'], [-0.6, 0.4, 0.7], 4],
@@ -306,9 +306,9 @@ const tipped = deg => {                            // the robot's lean, in degre
 /* Turret and shooters. Heights and depths are (z, y) with the turret square to the robot. The
    three flywheels share one axle, the hoods swing about it, and each kicker is a virtual four-bar:
    its scoop moves in an arc without tipping. */
-const CENTRE = [45, 171], FLYWHEEL = [74.5, 256], HOOD_PIN = [285.5, 304.7], HOOD_SERVO = [303, 290], HOOD_RATIO = 9.2;
+const CENTRE = [45, 171], FLYWHEEL = [75, 256.2], HOOD_PIN = [285.4, 304.9], HOOD_SERVO = [303, 290], HOOD_RATIO = 9.2;
 const KICK = { arm: [83, 194], mid: [87.2, 181.6], scoop: [92.2, 166.3] };
-const MOTORS = { sM1: [19.7, 274], sM2: [4.8, 238] };
+const MOTORS = { sM1: [19.9, 273.8], sM2: [5.3, 238.4] };
 const RISE = 120, BAY = 140;                       // elevator travel; spacing of the shooters
 const CRANK = [68.9, -39.6], ELBOW = [-51.05, -49.05], WRIST = [44.85, 21.35];   // elevator linkage, (x, y)
 const SPEED = 2800, SLOW = SPEED / 6500;           // a 6.5 m/s shot, slowed down so you can follow it
@@ -341,7 +341,7 @@ const nudge = (from, to, teeth) => { const p = 360 / teeth; return ((to - from) 
 
 /* The rubber band under each chamber, a one-way door. A rising ball drags it up and out of the
    way; once the ball's middle is well past, it slips underneath and snaps back. */
-const DOORS = [[-140.7, 40.3], [139.3, 42.6], [-0.6, 41.5]], DOOR = { y: 158.5, half: 59, gap: 4, r: 1.7 };
+const DOORS = [[-140.4, 41.5], [139.6, 41.5], [-0.3, 41.5]], DOOR = { y: 158.5, half: 59, gap: 4, r: 1.7 };
 const SLIP = reaches(['kick', -26, HOLD, 3.1, 3.6], 210);
 class Bands {
   constructor() {
@@ -392,8 +392,8 @@ class Bands {
         }
       }
     }
-    // Let go: spring back and quiver
-    if (!push && keep.push && since > 0 && since < 0.8) { const k = Math.exp(-since * 7) * Math.cos(since * 42); push = keep.push.map(([a, b]) => [a * k, b * k]); }
+    // Let go: one clean snap back, with no bounce
+    if (!push && keep.push && since > 0 && since < 0.22) { const k = 1 - smooth(since / 0.22); push = keep.push.map(([a, b]) => [a * k, b * k]); }
     return line.map((u, i) => [u0 + u, y + (push ? push[i][1] : 0), w0 + (push ? push[i][0] : 0)]);
   }
 
@@ -458,8 +458,8 @@ class DugtrioViewer extends RobotViewer {
     this.chain.seat(0, 35.39 + jack);
     Object.assign(this.set, { iJack: jack, iMotor: nudge(20.78, this.chain.phase(1), 10), iRoll: nudge(-3.93, this.nose.phase(0), 24) });
     // Flywheels: a 2 mm belt from each motor
-    this.shotBelts = [[4.5, 238.4, 74.2, -95], [20.1, 273.8, 75.4, 37], [6.1, 238.4, 75.9, 97]]
-      .map(([z, y, fly, u]) => new HTDBelt(2, [[[z, y], 32], [[fly, 256.3], 20]], CENTRE[0] + u - 3, CENTRE[0] + u + 3));
+    this.shotBelts = [[MOTORS.sM2, -96], [MOTORS.sM1, 36], [MOTORS.sM2, 96]]
+      .map(([motor, u]) => new HTDBelt(2, [[motor, 32], [FLYWHEEL, 20]], CENTRE[0] + u - 3, CENTRE[0] + u + 3));
     this.bands = new Bands();
     this.flaps = new Noodles(NOODLE);
     const flaps = part('iFlaps', [this.flaps], new T.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.75 }));
