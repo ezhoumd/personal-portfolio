@@ -32,7 +32,7 @@ const FLOOR = WHEEL.F[1] - TREAD;
 const RING = 100 / 24;                                 // turret ring to its motor pulley
 const DRUM = 6.37;                                     // radius of the pulley that pulls the slides
 const TOWER = 300;                                     // how far the hooks rise
-const HUNG = 85;                                       // and how far up they stay once the robot is pulled in
+const HUNG = 200;                                      // and how far up they stay once the robot is pulled in
 const BAR = { x: -116.8, y: 311.5, r: 16 };            // bar's place in the hooks, turret square, hooks down
 
 const SLIDE = ['x1', 'x2', 'xm', 'x3', 'slideBelt', 'sGear', 'sBevel', 'sShaft', 'sMotA', 'sMotB', 'armBelt'];
@@ -48,7 +48,11 @@ const FOLD = { lift: LEVEL, reach: 40, bend: 41.3, wrist: -90, roll: -81.8 };
 const PLACE = { yaw: 29.98, lift: 10.58, reach: 325.3, bend: 41.69, wrist: -111.4, roll: -81.33 };
 const PIXELS = [102.75, 316.55, 143.65];               // midpoint of the pair in the claw
 const SLOPE = 60;                                      // backdrop angle
-const fold = (t0 = 0) => Object.entries(FOLD).map(([p, v]) => [p, v, v, t0, t0 + 0.1]);
+// At ease: arm a little up, wrist hanging and part turned. Used whenever the claw is not working
+const REST = { lift: -12, reach: 60, bend: 30, wrist: -62, roll: -52 };
+const rest = () => Object.entries(REST).map(([p, v]) => [p, v, v, 0, 0.1]);
+const sprung = t => t >= 1 ? 1 : 1 - Math.exp(-8 * t) * Math.abs(Math.cos(9 * t));     // shoots up, taps its stop, settles
+const EYE = { L: [-79.3, 292.5, -200.5], R: [-79.3, 300.5, 125.5] };   // string hole in each hook: (F, up, S)
 
 const VIEWS = {
   home: { cam: [960, 640, 480], at: [-75, 225, 5] },
@@ -69,19 +73,19 @@ const VIEWS = {
   turret: {
     label: 'Turret', parts: BASE, cam: [430, 560, 900], at: [-100, 210, 0],
     // Close on the motor and ring pulley, then all the way round and back again
-    steps: [...fold(), ['yaw', SQUARE, SQUARE - 70, 0.3, 1.5], ['yaw', SQUARE - 70, SQUARE + 380, 1.8, 4.6], ['yaw', SQUARE + 380, SQUARE - 25, 4.9, 7.2]],
+    steps: [...rest(), ['yaw', SQUARE, SQUARE - 70, 0.3, 1.5], ['yaw', SQUARE - 70, SQUARE + 380, 1.8, 4.6], ['yaw', SQUARE + 380, SQUARE - 25, 4.9, 7.2]],
     closeUp: 2.3, reveal: [[2.3, ['turn', ...SLIDE, ...WRIST, ...PIVOTS, ...TOWERS]], [6.4, 'all']], follow: true,
     focus: [[-9, ['tPin', 'tBase', 'tDrive'], [0.6, -0.2, 0.77], 5], [2.3, [...BASE, 'turn', 'boom', 'frame'], [0.42, 0.42, 0.8], 2.2]],
     on: 'tBase', anchor: [-60, 166, 80], tag: [-260, 60], small: [-150, 95],
   },
   hang: {
     label: 'Hang', parts: [...TOWERS, 'turn'], cam: [560, 520, 900], at: [-110, 300, 0],
-    // Hooks up, back onto the bar, then the winches wind the strings in
+    // Slides spring up, the robot backs onto the bar, then the winches wind the strings in
     steps: [
-      ...fold(), ['yaw', SQUARE, SQUARE, 0, 0.1], ['away', 1, 1, 0, 0.1], ['floor', 0, 1, 0, 0.6], ['bar', 0, 1, 0.1, 0.9], ['slides', 0, 1, 0.7, 2.2], ['away', 1, 0, 2.5, 3.4], ['pull', 0, 1, 3.9, 7.2],
+      ...rest(), ['yaw', SQUARE, SQUARE, 0, 0.1], ['away', 1, 1, 0, 0.1], ['floor', 0, 1, 0, 0.6], ['bar', 0, 1, 0.1, 0.9], ['slides', 0, 1, 1, 2.6, sprung], ['away', 1, 0, 2.6, 3.5], ['pull', 0, 1, 3.8, 6.4],
     ],
-    reveal: [[2.3, 'all']], end: 7.6, follow: true,
-    focus: [[-9, ['turn', 'hL3', 'hR3', 'boom'], [0.55, 0.3, 0.78], 4], [2.4, ['bars', 'j3'], [0.5, 0.2, 0.84], 3]],
+    reveal: [[2.3, 'all']], end: 8, follow: true,
+    focus: [[-9, ['turn', 'boom', 'bars'], [0.55, 0.3, 0.78], 4], [2.4, ['bars', 'j3'], [0.5, 0.2, 0.84], 3]],
     on: 'hL3', anchor: [-170, 330, 120], tag: [-190, -60], small: [-60, -130],
   },
   drive: {
@@ -174,13 +178,14 @@ class DavidViewer extends RobotViewer {
       m.frustumCulled = false;
       return m;
     });
+    this.knots = [0, 1].map(() => new T.Mesh(new T.SphereGeometry(3.4, 12, 8), cord));
     return [
       group('driveBelts', ...this.belts.map(b => lay(mesh(b, rubber), X, UP, Z))),
       group('ring', lay(mesh(this.ring, rubber), Z, X, UP)),
       group('chain', lay(mesh(this.chain, steel), F, UP, S)),
       group('armBelt', lay(mesh(this.armBelt, rubber), F, UP, S)),
       group('slideBelt', mesh(this.slideBelt, rubber)),
-      group('cords', ...this.cords),
+      group('cords', ...this.cords, ...this.knots),
     ];
   }
 
@@ -254,8 +259,26 @@ class DavidViewer extends RobotViewer {
     return m;
   }
 
+  // The hanging wrist is loose: it trails behind the turret, and swings with the robot on the bar
+  tick(dt) {
+    super.tick(dt);
+    const s = this.state, w = this.loose ??= { side: [0, 0], nod: [0, 0] }, on = !calm && (this.view === 'turret' || this.view === 'hang');
+    this.rock = on && s.pull > 0 ? (this.rock || 0) + dt : 0;
+    const rate = on && dt ? (s.yaw - (this.wasYaw ?? s.yaw)) / dt : 0, sway = on && dt ? ((this.sway || 0) - (this.wasSway || 0)) / dt : 0;
+    this.wasYaw = s.yaw;
+    this.wasSway = this.sway;
+    const max = (v, m) => Math.max(-m, Math.min(m, v)), goal = { side: max(-rate * 0.05, 15), nod: max(Math.abs(rate) * 0.025, 8) + max(sway * 0.5, 14) };
+    let moving = false;
+    for (const k in w) {
+      const q = w[k];
+      for (let i = 0; i < 4; i++) { q[1] += ((goal[k] - q[0]) * 60 - q[1] * 7) * dt / 4; q[0] += q[1] * dt / 4; }
+      if (Math.abs(q[0]) + Math.abs(q[1]) > 0.05) moving = true; else q[0] = q[1] = 0;
+    }
+    if (moving) this.pose();
+  }
+
   pose() {
-    const s = this.state, m = this.solve(s), view = this.view, turn = this.spin || 0;
+    const w = this.loose, s = w ? { ...this.state, bend: this.state.bend + w.side[0], wrist: this.state.wrist + w.nod[0] } : this.state, m = this.solve(s), view = this.view, turn = this.spin || 0;
     // Wheels: free running in their own view, and backing onto the bar in the hang
     const roll = (view === 'drive' ? -turn : 0) - s.away * 70 / TREAD / RAD;
     for (const k of ['LF', 'LB', 'RF', 'RB']) {
@@ -268,12 +291,16 @@ class DavidViewer extends RobotViewer {
     if (lift) { this.lifted = s.lift; this.chain.run(s.lift * RAD * 35.73); }
     if (slide) { this.slid = s.reach; this.slideBelt.run(s.reach / 3); }
     if (lift || slide) this.armBelt.run((s.lift - s.reach / DRUM / RAD) / 360 * 150);
-    // Strings, straight from each winch to the foot of its hook
-    [[-195, -199], [119, 124]].forEach(([w, h], i) => span(this.cords[i],
-      V(F).multiplyScalar(-76).addScaledVector(V(S), w).setY(V(F).y + 239.3), V(F).multiplyScalar(-138).addScaledVector(V(S), h).setY(290 + this.rise)));
+    // Strings, from each winch to the hole in the side of its hook, with a knot on the far side
+    const at = (f, y, z) => V(F).multiplyScalar(f).addScaledVector(V(S), z).setY(y);
+    [[-194.5, 'L', -4], [119.5, 'R', 4]].forEach(([w, k, out], i) => {
+      const [f, y, z] = EYE[k];
+      span(this.cords[i], at(-75.7, 239.3, w), at(f, y + this.rise, z));
+      this.knots[i].position.copy(at(f, y + this.rise, z + out));
+    });
     // The robot backs up to the bar, rises on it, and swings a little once it is off the floor
     this.air = s.pull * (TOWER - HUNG);
-    const sway = calm ? 0 : Math.sin(s.pull * Math.PI * 3) * 1.6 * s.pull * (1 - s.pull) * 4;
+    const t = this.rock || 0, sway = this.sway = calm ? 0 : Math.sin(t * 3.7) * (1.3 + 4.2 * Math.exp(-t / 3.2)) * Math.min(1, this.air / 60);
     const body = turnAbout([BAR.x, BAR.y + TOWER, 0], [0, 0, 1], sway)
       .multiply(new T.Matrix4().makeTranslation(s.away * 70, this.air, 0));
     const moved = s.away || s.pull;

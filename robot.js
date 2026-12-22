@@ -757,10 +757,10 @@ export class RobotViewer extends HTMLElement {
       if (this.view === 'hang') this.swing = Math.max(0, a.t - PULL_AT);
       Object.assign(this.state, REST_POSE);
       const seen = new Set();
-      for (const [p, from, to, t0, t1] of a.steps) {
+      for (const [p, from, to, t0, t1, curve = ease] of a.steps) {
         if (seen.has(p) && a.t < t0) continue;      // a later move of the same part waits its turn
         seen.add(p);
-        this.state[p] = from + (to - from) * ease(Math.min(1, Math.max(0, (a.t - t0) / (t1 - t0))));
+        this.state[p] = from + (to - from) * curve(Math.min(1, Math.max(0, (a.t - t0) / (t1 - t0))));
       }
     }
     this.pose();
