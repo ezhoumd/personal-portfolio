@@ -173,7 +173,7 @@ const HOLD = 1.25;           // zoomed in past this, the camera stays where the 
 const LEAD = 0.8;            // seconds to reach a sequence's starting pose
 const REST_POSE = {
   lift: 0, reach: 0, yaw: 0, bend: 0, wrist: 0, roll: 0, claw: 0, slides: 0, clap: 0, latch: 0, grab: 0, pto: 0, bar: 0, plumb: 0, pull: 0,
-  tip: 0, floor: 0,   // Dugtrio's endgame
+  tip: 0, floor: 0, glint: 0,   // Dugtrio's endgame
 };
 
 // Drive belts, built here because the CAD's are single solids: a toothed loop
@@ -518,6 +518,12 @@ export class RobotViewer extends HTMLElement {
       g.userData.mats = [];
       const meshes = [];
       node.traverse(o => {
+        if (o.isLineSegments && o.material.name === 'glint') {
+          // Bright gear edges. Drawn with the solids, so they still show through a clear cover
+          o.material = new T.LineBasicMaterial({ color: 0x0a1626 });
+          (this.glints ||= []).push(o.material);
+          return;
+        }
         if (o.isLineSegments) {                    // part outlines
           o.material = new T.LineBasicMaterial({ color: 0x0a1626, transparent: true, opacity: 0.42, depthWrite: false });
           o.material.userData.full = 0.42;
@@ -697,7 +703,7 @@ export class RobotViewer extends HTMLElement {
     const keep = shown.includes('all') ? null : view.parts && [...view.parts, ...shown.flat()];
     for (const [name, g] of Object.entries(this.parts)) {
       const c = view.clear?.[name];                  // [from, until, opacity]: a cover that turns see-through
-      const goal = c && now >= c[0] && now < c[1] ? c[2] : !keep || keep.includes(name) ? 1 : now < view.closeUp ? 0.07 : 0.25, u = g.userData;
+      const goal = c && now >= c[0] && now < c[1] ? c[2] : !keep || keep.includes(name) ? 1 : now < view.closeUp ? 0 : 0.25, u = g.userData;
       if (u.fade === goal) continue;
       const step = calm ? 1 : dt * 2.2;
       u.fade = u.fade < goal ? Math.min(goal, u.fade + step) : Math.max(goal, u.fade - step);
@@ -705,10 +711,11 @@ export class RobotViewer extends HTMLElement {
       for (const m of u.mats) {
         const full = m.userData.full;
         if (full === 1 && m.transparent !== ghost) { m.transparent = ghost; m.depthWrite = !ghost; }
-        m.opacity = full * u.fade;
+        m.opacity = c && goal && full < 1 ? Math.max(full * u.fade, 0.36) : full * u.fade;   // clear covers keep their outline
       }
       u.meshes.forEach(o => { o.renderOrder = ghost ? 2 : 0; o.castShadow = u.fade > 0.6 && !o.userData.noShadow; });   // solids, then veils, then ghosts
-      u.veil.forEach(o => { o.visible = ghost; });
+      u.veil.forEach(o => { o.visible = ghost && !c; });      // a clear cover must not hide what is behind it
+      g.children[0].visible = u.fade > 0;
       this.dirty = true;
     }
     // The bars fade in once the slides are above them

@@ -14,7 +14,7 @@ const RAD = Math.PI / 180;
 // Without it, parts this fast seem to flicker and even run backwards. [how far back, opacity]
 const BLUR = [[0.25, 0.4], [0.5, 0.28], [0.75, 0.16]];
 const INTAKE = ['intake', 'iRoll', 'iNoodle', 'iDrop', 'iFlaps', ...BLUR.flatMap((_, i) => [`iFlapsBlur${i}`, `iRollBlur${i}`]), 'iJack', 'iMotor', 'iBelt', 'iBelt2', 'iChain', 'transfer'];
-const TILT = ['tilt', 'tCover', 'tPlate', 'tA', 'tB', 'tC', 'tD', 'tArm'];
+const TILT = ['tilt', 'tCover', 'tPlate', 'tBrackets', 'tA', 'tB', 'tC', 'tD', 'tArm'];
 const DRIVE = ['wheels', 'dLA', 'dLB', 'dLC', 'dRA', 'dRB', 'dRC', 'mLA', 'mLC', 'mRA', 'mRC', 'dBelts'];
 
 const VIEWS = {
@@ -35,8 +35,8 @@ const VIEWS = {
   tilt: {
     label: 'Endgame Tilt', parts: TILT, cam: [560, 400, 420], at: [76, -42, 135],
     // The cover clears, the gears run, the arms push off the floor, and the robot tips back
-    steps: [['tip', 0, 1, 0.9, 4.9], ['floor', 0, 1, 2.6, 3.4]], end: 5.8,
-    clear: { tCover: [-0.5, 4.6, 0.1], tPlate: [-0.5, 4.6, 0.1] }, reveal: [[4.4, 'all']], closeUp: 2.7,
+    steps: [['tip', 0, 1, 0.9, 4.9], ['floor', 0, 1, 0, 0.8], ['glint', 1, 1, 0, 0.1], ['glint', 1, 0, 2.7, 3.4]], end: 5.8,
+    clear: { tCover: [-0.5, 4.6, 0.1], tPlate: [-0.5, 4.6, 0.07], tBrackets: [-0.5, 4.6, 0] }, reveal: [[4.4, 'all']], closeUp: 2.7,
     follow: true, focus: [[-9, TILT, [0.72, 0.5, 0.42], 4], [2.7, 'all', [0.95, 0.15, 0.27], 2.2]],
     on: 'tilt', anchor: [30, -50, 170], tag: [-330, -30], small: [-65, 345],
   },
@@ -265,6 +265,7 @@ const PATHS = [
    the end. They push the floor away until the robot leans back on its rear wheels. The arms stop
    just past straight down, so the weight holds them there with the power off. */
 const GEARS = { tA: [186.6, -47, 8], tB: [156.3, -36.6, -8], tC: [134.7, -47.1, 4], tD: [113.2, -36.6, -2], tArm: [91.6, -47.1, 1] };
+const GLINT = new T.MeshBasicMaterial({ color: 0xb4c2d2 }).color;
 const SWING = 82, FLOOR = -80, WHEEL = 36.08;      // degrees; floor height; wheel radius
 const tipped = deg => {                            // the robot's lean, in degrees, with the arms at `deg`
   const [z, y] = GEARS.tArm, a = -deg * RAD, dz = 35.2, dy = -11.45;
@@ -437,6 +438,7 @@ class DugtrioViewer extends RobotViewer {
     // Leaning, the robot rides on its rear wheels, which sit 2 mm above the floor when level
     const body = new T.Matrix4().makeTranslation(0, (FLOOR + WHEEL - AXLE.A[1]) * Math.min(1, lean), 0).multiply(spin(AXLE.A, -lean));
     if (lean) for (const k in this.parts) m[k] = body.clone().multiply(m[k] || new T.Matrix4());
+    for (const g of this.glints || []) g.color.set(0x0a1626).lerp(GLINT, this.state.glint);
     this.ground.visible = floor > 0;
     this.ground.material.opacity = 0.5 * floor;
     for (const [name, g] of Object.entries(this.parts)) {
