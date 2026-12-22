@@ -2304,3 +2304,22 @@ cad-viewer:fullscreen .cad-stage { flex: 1; aspect-ratio: auto; }
   .project-layout--wide .mstat-value { font-size: 1.25rem; line-height: 1.2; }
 }
 .project-layout + .project-figure--wide { margin-top: var(--s5); }
+
+/* A short remark on an animation, just above the hint */
+.rv-note {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--s3) + 34px);
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 4px 12px;
+  border: 1px solid var(--clay);
+  border-radius: 999px;
+  background: var(--card-soft);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.rv-note[hidden] { display: none; }

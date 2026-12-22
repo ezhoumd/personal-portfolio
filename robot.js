@@ -438,6 +438,7 @@ export class RobotViewer extends HTMLElement {
         ${keys.map(k => `<button type="button" class="rv-tag" data-k="${k}" hidden>${this.views[k].label}</button>`).join('')}
         <div class="rv-card" role="status"></div>
         <output class="rv-zoom" aria-live="off"></output>
+        <p class="rv-note" hidden></p>
         <p class="cad-hint" aria-live="polite" hidden></p>
       </div>`;
     const $ = s => this.querySelector(s);
@@ -445,6 +446,7 @@ export class RobotViewer extends HTMLElement {
     [this.loadBtn, this.back, this.replay, this.lines, this.hint] = ['.cad-load', '.rv-back', '.rv-replay', '.rv-lines', '.cad-hint'].map($);
     this.card = $('.rv-card');
     this.badge = $('.rv-zoom');
+    this.note = $('.rv-note');
     this.view2d = { z: 1, x: 0, y: 0 };
     this.tags = [...this.querySelectorAll('.rv-tag')];
     this.loadBtn.addEventListener('click', () => this.load());
@@ -506,7 +508,6 @@ export class RobotViewer extends HTMLElement {
     const fadeable = shader => {
       shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', 'gl_FragColor = vec4(outgoingLight, diffuseColor.a);');
     };
-    const custom = name => shader => { fadeable(shader); this.vertex(name, shader); };
     for (const node of [...model.children, ...this.build()]) {
       const g = this.parts[node.name] = new T.Group();
       g.matrixAutoUpdate = false;
@@ -528,9 +529,9 @@ export class RobotViewer extends HTMLElement {
         // Clear sheets show only the face toward the camera; with both, the two trade places and flash
         o.material.side = clear ? T.FrontSide : T.DoubleSide;
         o.material.forceSinglePass = true;
-        Object.assign(o.material, back, { onBeforeCompile: o.material.name === 'noodle' ? custom('noodle') : fadeable, customProgramCacheKey: () => o.material.name === 'noodle' ? 'noodle' : 'fade' });
+        Object.assign(o.material, back, { onBeforeCompile: fadeable });
         o.receiveShadow = !clear;
-        o.castShadow = !clear;
+        o.castShadow = !clear && !o.userData.noShadow;
         if (clear) {
           o.material.depthWrite = false;
           o.renderOrder = 4;
@@ -629,6 +630,8 @@ export class RobotViewer extends HTMLElement {
     this.tags.forEach(t => { t.hidden = !home; });
     this.hint.hidden = false;
     this.hint.textContent = home ? `Pick a subsystem, drag to rotate, ${ZOOM} to zoom` : `${v.label}. Drag to rotate, ${ZOOM} to zoom`;
+    this.note.hidden = !v.note;
+    this.note.textContent = v.note || '';
     if (home || !this.held) this.resetZoom();
     this.wide = this.stage.clientWidth / this.stage.clientHeight;
     const at = V(v.at), pull = this.wide < 1.3 ? 1.3 / this.wide : 1;    // stand further back on tall screens
@@ -700,7 +703,7 @@ export class RobotViewer extends HTMLElement {
         if (full === 1 && m.transparent !== ghost) { m.transparent = ghost; m.depthWrite = !ghost; }
         m.opacity = full * u.fade;
       }
-      u.meshes.forEach(o => { o.renderOrder = ghost ? 2 : 0; o.castShadow = u.fade > 0.6; });   // solids, then veils, then ghosts
+      u.meshes.forEach(o => { o.renderOrder = ghost ? 2 : 0; o.castShadow = u.fade > 0.6 && !o.userData.noShadow; });   // solids, then veils, then ghosts
       u.veil.forEach(o => { o.visible = ghost; });
       this.dirty = true;
     }

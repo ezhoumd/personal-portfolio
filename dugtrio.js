@@ -10,7 +10,10 @@ import * as T from './vendor/three.bundle.js';
 import { RobotViewer } from './robot.js';
 
 const RAD = Math.PI / 180;
-const INTAKE = ['intake', 'iRoll', 'iNoodle', 'iDrop', 'iJack', 'iMotor', 'iBelt', 'iBelt2', 'iChain', 'transfer'];
+// Motion blur: fainter copies that fill in the turn between one frame and the next.
+// Without it, parts this fast seem to flicker and even run backwards. [how far back, opacity]
+const BLUR = [[0.25, 0.4], [0.5, 0.28], [0.75, 0.16]];
+const INTAKE = ['intake', 'iRoll', 'iNoodle', 'iDrop', 'iFlaps', ...BLUR.flatMap((_, i) => [`iFlapsBlur${i}`, `iRollBlur${i}`]), 'iJack', 'iMotor', 'iBelt', 'iBelt2', 'iChain', 'transfer'];
 const DRIVE = ['wheels', 'dLA', 'dLB', 'dLC', 'dRA', 'dRB', 'dRC', 'mLA', 'mLC', 'mRA', 'mRC', 'dBelts'];
 
 const VIEWS = {
@@ -21,7 +24,7 @@ const VIEWS = {
   },
   intake: {
     label: 'Intake & Transfer', parts: INTAKE, cam: [-330, 830, 1010], at: [40, 30, 260], steps: [], end: 4.5,
-    spinFrom: -0.5, spinTo: 4.2, speed: 850,
+    spinFrom: -0.5, spinTo: 4.2, speed: 1700, note: 'Slowed way down so you can follow it',
     on: 'intake', anchor: [150, 62, 396], tag: [190, 70], small: [70, 165],
   },
   drive: {
@@ -152,6 +155,85 @@ class RollerChain extends Loop {
   }
 }
 
+/* The noodles: rubber tubes that sweep the balls in. Each one is laid out link by link from
+   the shaft; a link that would enter a ball turns back, away from the direction of spin, until
+   it lies along the surface. That way it curls over the ball like the real thing. */
+const FLAPS = [                                    // x, and which side of the shaft it starts on
+  [-139.9, 0], [-124.9, 1], [-109.9, 0], [-94.9, 1], [-79.9, 0], [-57.2, 1], [-42.2, 0], [-27.2, 1], [-6.2, 0], [10.3, 1], [48.3, 0],
+  [63.3, 1], [81.2, 0], [96.2, 1], [117.2, 0], [132.2, 1], [147.2, 0], [169.9, 1], [184.9, 0], [199.9, 1], [214.9, 0], [229.9, 1],
+];
+class Noodles {
+  constructor([z, y]) {
+    Object.assign(this, { z, y, links: 16, sides: 12, from: 7, reach: 55.2, thick: 4.75 });
+    const { links: n, sides: k } = this, per = (n + 2) * k + 1, index = [];
+    FLAPS.forEach((_, f) => {
+      const o = f * per;
+      for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) {
+        const a = o + i * k + j, b = o + i * k + (j + 1) % k;
+        index.push(a, b, b + k, a, b + k, a + k);
+      }
+      for (let j = 0; j < k; j++) index.push(o + (n + 1) * k + j, o + (n + 1) * k + (j + 1) % k, o + per - 1);
+    });
+    this.per = per;
+    this.pos = new Float32Array(FLAPS.length * per * 3);
+    this.nor = new Float32Array(this.pos.length);
+    this.geometry = new T.BufferGeometry();
+    this.geometry.setAttribute('position', new T.BufferAttribute(this.pos, 3));
+    this.geometry.setAttribute('normal', new T.BufferAttribute(this.nor, 3));
+    this.geometry.setIndex(index);
+  }
+
+  // How far each link turns back, with the shaft at angle `a`, given the balls' outlines at this x
+  curl(a, discs) {
+    const step = (this.reach - this.from) / this.links, out = [];
+    let z = this.z + this.from * Math.cos(a), y = this.y + this.from * Math.sin(a), bend = 0;
+    const free = b => discs.every(d => Math.hypot(z + step * Math.cos(a + b) - d[0], y + step * Math.sin(a + b) - d[1]) >= d[2]);
+    for (let i = 0; i < this.links; i++) {
+      if (!free(bend)) {
+        let lo = bend, hi = bend;
+        while (!free(hi) && hi < bend + Math.PI) hi += 0.15;
+        for (let k = 0; k < 7; k++) { const mid = (lo + hi) / 2; if (free(mid)) hi = mid; else lo = mid; }
+        bend = hi;
+      }
+      out.push(bend);
+      z += step * Math.cos(a + bend);
+      y += step * Math.sin(a + bend);
+    }
+    return out;
+  }
+
+  run(turn, balls = [], eased = true) {
+    const { links: n, sides: k, thick, per, pos, nor } = this, step = (this.reach - this.from) / n;
+    FLAPS.forEach(([x, half], f) => {
+      const a = (22.1 + half * 180 - turn) * RAD, discs = [];
+      for (const b of balls) {
+        const r = (RADIUS + thick) ** 2 - (b.x - x) ** 2;
+        if (r > 0) discs.push([b.z, b.y, Math.sqrt(r)]);
+      }
+      const bends = this.curl(a, discs);
+      // Let go of a ball over a few frames, not all at once
+      if (eased && discs.length) for (const [lag, keep] of [[20, 0.75], [40, 0.5], [60, 0.25]]) {
+        this.curl(a + lag * RAD, discs).forEach((b, i) => { bends[i] = Math.max(bends[i], b * keep); });
+      }
+      let z = this.z + this.from * Math.cos(a), y = this.y + this.from * Math.sin(a), o = f * per * 3;
+      const put = (px, py, pz, nx, ny, nz) => { pos[o] = px; pos[o + 1] = py; pos[o + 2] = pz; nor[o] = nx; nor[o + 1] = ny; nor[o + 2] = nz; o += 3; };
+      let c = 0, s = 0;
+      for (let i = 0; i <= n; i++) {
+        const h = a + (bends[Math.max(0, i - 1)] + bends[Math.min(n - 1, i)]) / 2;
+        c = Math.cos(h); s = Math.sin(h);
+        for (let j = 0; j < k; j++) {
+          const q = j / k * 2 * Math.PI, u = Math.cos(q), w = Math.sin(q);
+          put(x + thick * u, y + thick * w * c, z - thick * w * s, u, w * c, -w * s);
+        }
+        if (i < n) { z += step * Math.cos(a + bends[i]); y += step * Math.sin(a + bends[i]); }
+      }
+      for (let j = 0; j < k; j++) { const q = j / k * 2 * Math.PI, w = Math.sin(q); put(x + thick * Math.cos(q), y + thick * w * c, z - thick * w * s, 0, s, c); }
+      put(x, y, z, 0, s, c);
+    });
+    this.geometry.attributes.position.needsUpdate = this.geometry.attributes.normal.needsUpdate = true;
+  }
+}
+
 // Axles as (z, y), and the angle of a tooth gap on each CAD pulley, in degrees
 const AXLE = { A: [-11.42, -42], B: [98.55, -44], C: [208.53, -41.9] };
 const MOTOR = { A: [47.03, -44.98], C: [150.07, -45] };
@@ -219,7 +301,32 @@ class DugtrioViewer extends RobotViewer {
     const jack = nudge(5.06, this.feed.phase(0), 30);
     this.chain.seat(0, 35.39 + jack);
     Object.assign(this.set, { iJack: jack, iMotor: nudge(20.78, this.chain.phase(1), 10), iRoll: nudge(-3.93, this.nose.phase(0), 24) });
-    return [part('dBelts', this.driveBelts.map(b => b[0]), rubber), part('iBelt', [this.feed], rubber), part('iBelt2', [this.nose], rubber), part('iChain', [this.chain], steel)];
+    this.flaps = new Noodles(NOODLE);
+    const flaps = part('iFlaps', [this.flaps], new T.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.75 }));
+    flaps.children[0].userData.noShadow = true;    // sweeping shadows flicker over the balls
+    this.blurs = BLUR.map(() => new Noodles(NOODLE));
+    const blurs = this.blurs.map((b, i) => part(`iFlapsBlur${i}`, [b], new T.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.75, transparent: true, opacity: BLUR[i][1] })));
+    const rolls = BLUR.map(([, opacity], i) => {
+      const g = this.model.children.find(n => n.name === 'iRoll').clone();
+      g.name = `iRollBlur${i}`;
+      const lines = [];
+      g.traverse(o => {
+        if (o.isLineSegments) lines.push(o);
+        else if (o.isMesh) { o.material = o.material.clone(); Object.assign(o.material, { transparent: true, opacity }); }
+      });
+      lines.forEach(o => o.removeFromParent());
+      return g;
+    });
+    return [flaps, ...blurs, ...rolls, part('dBelts', this.driveBelts.map(b => b[0]), rubber), part('iBelt', [this.feed], rubber), part('iBelt2', [this.nose], rubber), part('iChain', [this.chain], steel)];
+  }
+
+  start(model) {
+    this.model = model;
+    super.start(model);
+    // Where a blurred copy lies flush with the real part, the real one wins
+    BLUR.forEach((_, i) => [`iFlapsBlur${i}`, `iRollBlur${i}`].forEach(k => this.parts[k].traverse(o => {
+      if (o.isMesh) Object.assign(o.material, { polygonOffsetFactor: 4, polygonOffsetUnits: 8 });
+    })));
   }
 
   // The balls, and the line each one leaves behind
@@ -289,6 +396,16 @@ class DugtrioViewer extends RobotViewer {
       this.nose.run(-noodle / 360 * 90);
       this.chain.run(-jack * RAD * 12.94);
     }
+    const balls = view === 'intake' ? this.balls.filter(b => b.ball.visible).map(b => b.ball.position) : [];
+    this.flaps.run(noodle, balls);
+    const sweep = view === 'intake' ? (this.rate || 0) * VIEWS.intake.speed / 60 : 0;
+    BLUR.forEach(([back], i) => {
+      const a = noodle - sweep * back, name = `iRollBlur${i}`;
+      this.parts[name].visible = this.parts[`iFlapsBlur${i}`].visible = sweep > 2;
+      if (sweep <= 2) return;
+      this.blurs[i].run(a, balls, false);
+      m[name] = lift.clone().multiply(spin(ROLL, a * 30 / 24 - set.iRoll));
+    });
     for (const [name, g] of Object.entries(this.parts)) {
       if (m[name]) g.matrix.copy(m[name]); else g.matrix.identity();
       g.matrixWorldNeedsUpdate = true;
@@ -310,7 +427,6 @@ class DugtrioViewer extends RobotViewer {
       const gone = far[a] + (far[a + 1] - far[a]) * k;
       trail.visible = on && gone > 1;
       trail.geometry.setDrawRange(0, Math.floor(gone / far.at(-1) * seg) * 48);
-      this.flex.ball.value[i].copy(ball.position).setY(ball.visible ? ball.position.y : 1e5);
       if (!ball.visible || ball.position.z < 260) return;
       for (let deg = up; deg < 12; deg += 0.25) {
         const c = Math.cos(deg * RAD), s = Math.sin(deg * RAD), z = ROLL[0] - NOODLE[0], y = ROLL[1] - NOODLE[1];
@@ -319,27 +435,6 @@ class DugtrioViewer extends RobotViewer {
       }
     });
     this.lift = up;
-  }
-
-  // Rubber noodle flaps bend around a ball instead of passing through it
-  get flex() { return this.flexed ||= { ball: { value: [0, 1, 2].map(() => new T.Vector3(0, 1e5, 0)) } }; }
-  start(model) {
-    model.children.find(n => n.name === 'iNoodle')?.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.name = 'noodle'; } });
-    super.start(model);
-  }
-  vertex(name, shader) {
-    if (name !== 'noodle') return;
-    shader.uniforms.ballAt = this.flex.ball;
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 ballAt[3];')
-      .replace('#include <project_vertex>', `
-        vec4 inWorld = modelMatrix * vec4(transformed, 1.0);
-        for (int i = 0; i < 3; i++) {
-          vec3 away = inWorld.xyz - ballAt[i];
-          float d = length(away);
-          if (d < ${(RADIUS + 1).toFixed(1)}) inWorld.xyz = ballAt[i] + away / d * ${(RADIUS + 1).toFixed(1)};
-        }
-        vec4 mvPosition = viewMatrix * inWorld;
-        gl_Position = projectionMatrix * mvPosition;`);
   }
 }
 customElements.define('dugtrio-viewer', DugtrioViewer);
