@@ -168,6 +168,7 @@ const VIEWS = {
 const ease = t => t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 // The hang plays faster than its timeline until the pull-up, which stays a true four seconds
 const pace = t => t < 7 ? 1.7 : t < 10.4 ? 1.5 : Math.max(1, 1.5 - (t - 10.4) * 0.5);
+const ZOOM = matchMedia('(pointer: coarse)').matches ? 'pinch' : 'scroll';
 const HOLD = 1.25;           // zoomed in past this, the camera stays where the visitor put it
 const LEAD = 0.8;            // seconds to reach a sequence's starting pose
 const REST_POSE = { lift: 0, reach: 0, yaw: 0, bend: 0, wrist: 0, roll: 0, claw: 0, slides: 0, clap: 0, latch: 0, grab: 0, pto: 0, bar: 0, plumb: 0, pull: 0 };
@@ -505,6 +506,7 @@ export class RobotViewer extends HTMLElement {
     const fadeable = shader => {
       shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', 'gl_FragColor = vec4(outgoingLight, diffuseColor.a);');
     };
+    const custom = name => shader => { fadeable(shader); this.vertex(name, shader); };
     for (const node of [...model.children, ...this.build()]) {
       const g = this.parts[node.name] = new T.Group();
       g.matrixAutoUpdate = false;
@@ -526,7 +528,7 @@ export class RobotViewer extends HTMLElement {
         // Clear sheets show only the face toward the camera; with both, the two trade places and flash
         o.material.side = clear ? T.FrontSide : T.DoubleSide;
         o.material.forceSinglePass = true;
-        Object.assign(o.material, back, { onBeforeCompile: fadeable });
+        Object.assign(o.material, back, { onBeforeCompile: o.material.name === 'noodle' ? custom('noodle') : fadeable, customProgramCacheKey: () => o.material.name === 'noodle' ? 'noodle' : 'fade' });
         o.receiveShadow = !clear;
         o.castShadow = !clear;
         if (clear) {
@@ -626,7 +628,7 @@ export class RobotViewer extends HTMLElement {
     this.lines.toggleAttribute('hidden', !home);
     this.tags.forEach(t => { t.hidden = !home; });
     this.hint.hidden = false;
-    this.hint.textContent = home ? 'Pick a subsystem, drag to rotate, pinch to zoom' : `${v.label}. Drag to rotate, pinch to zoom`;
+    this.hint.textContent = home ? `Pick a subsystem, drag to rotate, ${ZOOM} to zoom` : `${v.label}. Drag to rotate, ${ZOOM} to zoom`;
     if (home || !this.held) this.resetZoom();
     this.wide = this.stage.clientWidth / this.stage.clientHeight;
     const at = V(v.at), pull = this.wide < 1.3 ? 1.3 / this.wide : 1;    // stand further back on tall screens
@@ -715,7 +717,7 @@ export class RobotViewer extends HTMLElement {
     const { spinFrom, spinTo = Infinity } = view;
     const driven = now >= spinFrom && (!a || now < spinTo) && !(spinTo < Infinity && !a);
     this.rate = calm ? 0 : driven ? Math.min(1, this.rate + dt * 0.8) : Math.max(0, this.rate - dt * 0.9);
-    if (this.rate) this.spin += this.rate * 200 * dt;
+    if (this.rate) this.spin += this.rate * (view.speed || 200) * dt;
     const swaying = !calm && this.state.pull > 0 && this.view === 'hang';
     if (swaying && !a) this.swing += dt;
     if (!a && (this.rate || swaying)) this.pose();
@@ -742,19 +744,32 @@ export class RobotViewer extends HTMLElement {
     this.pose();
     if (a.t >= a.end) {
       this.anim = null;
-      this.replay.hidden = a.home || !a.steps.length;
+      this.replay.hidden = a.home || !a.end;
     }
   }
 
   /* --- Zoom: magnifies the picture around the cursor, on top of whatever the
-     camera is doing. Pinch, or Cmd/Ctrl + scroll; a plain scroll still moves the page --- */
+     camera is doing. Scroll, or pinch on a trackpad or touchscreen --- */
   zoomControls() {
     const stage = this.stage, opts = { passive: false };
+    let wheeled = -1e9, paged = -1e9, zooms = false;
+    addEventListener('scroll', () => { paged = performance.now(); }, { passive: true });
     stage.addEventListener('wheel', e => {
-      if (!e.ctrlKey && !e.metaKey) return;       // browsers report a trackpad pinch as Ctrl + scroll
+      const px = e.deltaY * (e.deltaMode === 1 ? 16 : 1), now = performance.now();
+      if (e.ctrlKey || e.metaKey) {               // browsers report a trackpad pinch as Ctrl + scroll
+        e.preventDefault();
+        this.zoomBy(Math.exp(-Math.max(-60, Math.min(60, px)) * 0.008), e.clientX, e.clientY);
+        return;
+      }
+      // One continuous scroll does one thing: a page scroll that drifts over the model stays a page
+      // scroll, and zooming out stops at 100%. Scrolling down at 100% moves on down the page.
+      const fresh = now - wheeled > 220;
+      wheeled = now;
+      if (fresh) zooms = now - paged > 220 && (px < 0 || this.view2d.z > 1);
+      if (!zooms) return;
       e.preventDefault();
-      const px = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
-      this.zoomBy(Math.exp(-Math.max(-60, Math.min(60, px)) * 0.008), e.clientX, e.clientY);
+      const k = Math.exp(-Math.max(-100, Math.min(100, px)) * 0.0035);
+      if (k > 1 || this.view2d.z > 1) this.zoomBy(Math.max(k, Math.min(1, 1 / this.view2d.z)), e.clientX, e.clientY);
     }, opts);
     // Safari's trackpad pinch
     let scale = 1;
