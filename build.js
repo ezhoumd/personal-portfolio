@@ -16,7 +16,7 @@ const path = require('path');
 const PROJECTS = require('./projects.js');
 
 const SITE = 'Ethan Zhou';
-const CSS_VERSION = 52;
+const CSS_VERSION = 53;
 
 const esc = s => String(s).replace(/[&<>"]/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -80,8 +80,10 @@ function page(p) {
         <img src="../${esc(p.img)}" alt="${esc(p.title)}">
       </div>` : '';
 
+  // `wide` figures run full width under the intro; others sit beside it
+  const beside = p.figure && !p.figure.wide;
   const figure = p.figure ? `
-        <figure class="project-figure">
+        <figure class="project-figure${p.figure.wide ? ' project-figure--wide' : ''}">
           <img src="../${esc(p.figure.src)}" width="${p.figure.w}" height="${p.figure.h}" alt="${esc(p.figure.alt)}">
           <figcaption>${esc(p.figure.caption)}</figcaption>
         </figure>` : '';
@@ -152,7 +154,7 @@ function page(p) {
           <span>This write-up is still being built out &mdash; more detail, photos, and files coming soon.</span>
         </div>` : ''}
 ${p.hero === false ? '' : cad}
-        <div class="project-layout${p.figure ? ' project-layout--figure' : hasSide ? '' : ' project-layout--single'}">
+        <div class="project-layout${beside ? ' project-layout--figure' : hasSide ? '' : ' project-layout--single'}">
 
           <div class="project-main">
             <div class="modal-tags">
@@ -162,13 +164,13 @@ ${p.hero === false ? '' : cad}
             <h1 class="project-title">${esc(p.title)}</h1>
             ${(p.year || p.meta) ? `<p class="modal-meta">${[p.year, p.meta].filter(Boolean).map(esc).join(' &middot; ')}</p>` : ''}
             <p class="modal-summary">${esc(p.summary)}</p>
-${points}${p.figure ? stats + linkRow : ''}${sections}${quote}
+${points}${beside ? stats + linkRow : ''}${sections}${quote}
           </div>
-${p.figure ? figure : hasSide ? `
+${beside ? figure : hasSide ? `
           <aside class="project-side">${stats}${linkRow}
           </aside>` : ''}
         </div>
-${p.hero === false ? cad : ''}${video}${gallery}${more}
+${p.figure && !beside ? figure : ''}${p.hero === false ? cad : ''}${video}${gallery}${more}
       </div>
     </article>
   </main>

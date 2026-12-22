@@ -2279,3 +2279,12 @@ cad-viewer:fullscreen .cad-stage { flex: 1; aspect-ratio: auto; }
   dugtrio-viewer .rv-tag { min-height: 34px; padding: 0 10px; font-size: 0.78rem; }
   dugtrio-viewer .cad-hint { font-size: 0.68rem; white-space: nowrap; }
 }
+
+/* A wide figure under the intro, e.g. Dugtrio's three versions */
+.project-figure--wide { margin: var(--s6) 0; }
+@media (max-width: 600px) {
+  /* Keep the text in it readable: swipe across instead of shrinking */
+  .project-figure--wide { overflow-x: auto; }
+  .project-figure--wide img { width: 760px; max-width: none; }
+  .project-figure--wide figcaption { position: sticky; left: 0; }
+}
