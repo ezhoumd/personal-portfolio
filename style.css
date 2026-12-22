@@ -1848,3 +1848,288 @@ a.featured-card {
 .background-section {
   padding-top: var(--s7);
 }
+
+
+/* ================================================================
+   12. INTERACTIVE CAD — <cad-viewer> on project pages (viewer.js)
+================================================================ */
+
+.project-cad { margin-bottom: var(--s6); }
+
+cad-viewer {
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--card-soft);
+}
+
+.cad-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: radial-gradient(ellipse at 50% 40%, var(--card-soft), var(--stage-edge));
+}
+
+.cad-stage canvas {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+}
+.cad-stage canvas:active { cursor: grabbing; }
+
+.cad-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.is-live .cad-poster { visibility: hidden; }
+
+.cad-load {
+  position: absolute;
+  left: 50%;
+  bottom: var(--s5);
+  transform: translateX(-50%);
+  font-variant-numeric: tabular-nums;
+}
+.cad-load:hover, .cad-load:focus-visible { transform: translateX(-50%); }
+.cad-load[hidden] { display: none; }
+
+.cad-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--s3);
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.cad-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s3);
+  border-top: 1px solid var(--border);
+}
+
+.cad-section {
+  flex: 1 1 200px;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.cad-section input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  accent-color: var(--clay);
+}
+
+.cad-bar button {
+  min-height: 36px;
+  padding: 0 12px;
+  font: 600 0.8rem var(--font-sans);
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.cad-bar button:hover:not(:disabled) { border-color: var(--sage); }
+.cad-bar button[aria-pressed="true"] {
+  background: var(--sage);
+  border-color: var(--sage);
+  color: #fff;
+}
+.cad-bar :disabled { opacity: 0.5; cursor: default; }
+.cad-axes { display: flex; gap: 4px; }
+
+cad-viewer:fullscreen {
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  border-radius: 0;
+}
+cad-viewer:fullscreen .cad-stage { flex: 1; aspect-ratio: auto; }
+
+@media (max-width: 600px) {
+  .cad-stage { aspect-ratio: 1; }
+}
+
+/* Corner flag on cards whose page has a model */
+.cad-flag {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  padding: 2px 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--sage);
+  border-radius: 6px;
+}
+
+.turntable {
+  height: 100%;
+  background: url("images/web/dugtrio-turntable.webp") 0 0 / 600% 600% no-repeat;
+}
+
+
+/* ================================================================
+   13. MOTION — hover clips, page transitions, filters
+================================================================ */
+
+.pcard-img-wrap { position: relative; }
+
+/* Side-by-side cards: the picture always fills the card's full height */
+@media (min-width: 601px) {
+  .pcard-img-wrap { height: auto; min-height: 224px; align-self: stretch; }
+  .pcard-img-wrap > :is(img, .img-placeholder) { position: absolute; inset: 0; }
+}
+
+.card-clip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.card-clip.is-on { opacity: 1; }
+
+.filter-count {
+  margin-left: 2px;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+@view-transition { navigation: auto; }
+.project-hero-media { view-transition-name: project-hero; }
+::view-transition-group(*) { animation-duration: 0.35s; }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
+
+
+/* ================================================================
+   14. BLUEPRINT MODE — the site as an engineering drawing.
+   Toggled from the nav or with the B key (site.js).
+================================================================ */
+
+:root { --stage-edge: #EFE4CC; }
+
+.header-nav { align-items: center; }
+
+.blueprint-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  font: 600 0.8rem var(--font-sans);
+  color: var(--sage-dark);
+  background: transparent;
+  border: 1.5px dashed var(--sage);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background var(--ease), color var(--ease);
+}
+.blueprint-toggle:hover,
+.blueprint-toggle[aria-pressed="true"] {
+  background: var(--sage);
+  border-style: solid;
+  color: #fff;
+}
+
+:root[data-theme="blueprint"] {
+  color-scheme: dark;
+  --page:        #0E2F4F;
+  --card:        #123A60;
+  --card-soft:   #17456F;
+  --stage-edge:  #0C2A47;
+  --border:      #4C7FAB;
+  --border-blue: #2F5F8A;
+  --text:        #F0F7FC;
+  --muted:       #B5D0E4;
+  --muted-light: #93B6D0;
+  --sage:        #2B729E;
+  --sage-pale:   #1B4E7A;
+  --sage-dark:   #9AD6F5;
+  --clay:        #B0522F;
+  --clay-pale:   #3B3B4A;
+  --clay-text:   #FFBE9F;
+  --radius-sm: 2px; --radius-md: 2px; --radius-lg: 2px; --radius-xl: 2px;
+  --shadow-sm: none; --shadow-md: none; --shadow-lg: none; --shadow-warm: none;
+}
+
+/* Drafting paper: 24px squares, heavier every fifth line */
+[data-theme="blueprint"] body {
+  background-image:
+    linear-gradient(rgba(154, 214, 245, 0.13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(154, 214, 245, 0.13) 1px, transparent 1px),
+    linear-gradient(rgba(154, 214, 245, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(154, 214, 245, 0.055) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+}
+[data-theme="blueprint"] .site-header { background: rgba(14, 47, 79, 0.88); }
+[data-theme="blueprint"] :is(.projects-section, .site-footer) { background: rgba(8, 28, 48, 0.3); }
+[data-theme="blueprint"] .jump-pill { background: rgba(18, 58, 96, 0.94); }
+[data-theme="blueprint"] :is(.jump-arrow) { color: var(--clay-text); }
+[data-theme="blueprint"] .jump-ring-fill { stroke: var(--clay-text); }
+[data-theme="blueprint"] .tag {
+  background: transparent;
+  color: var(--sage-dark);
+  border-color: var(--border);
+}
+/* Text that uses the fill colours needs the lighter tints on navy */
+[data-theme="blueprint"] :is(.profile-subtitle, .fcard-link, .pcard-link, .modal-meta, .pub-arrow) { color: var(--sage-dark); }
+[data-theme="blueprint"] .header-nav a:hover { color: var(--sage-dark); }
+[data-theme="blueprint"] .img-placeholder { background: var(--card-soft); }
+[data-theme="blueprint"] .wip-badge { border-color: var(--clay-text); }
+[data-theme="blueprint"] .wip-notice { border-color: var(--clay-text); }
+[data-theme="blueprint"] :is(.mstat-value) { color: var(--clay-text); }
+[data-theme="blueprint"] :is(.see-all, .fcard-link, .pcard-link, .project-back):hover { color: #fff; }
+
+/* Dimension lines around the hovered card */
+.dims { position: absolute; z-index: 50; pointer-events: none; }
+.dims[hidden] { display: none; }
+.dim {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dim-w { left: 0; right: 0; top: -20px; height: 12px; border: solid var(--sage-dark); border-width: 0 1px; }
+.dim-h { top: 0; bottom: 0; right: -20px; width: 12px; border: solid var(--sage-dark); border-width: 1px 0; }
+.dim::before { content: ""; position: absolute; background: var(--sage-dark); }
+.dim-w::before { left: 0; right: 0; height: 1px; }
+.dim-h::before { top: 0; bottom: 0; width: 1px; }
+.dim b {
+  position: relative;
+  padding: 0 6px;
+  font-size: 0.7rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--sage-dark);
+  background: var(--page);
+}
+.dim-h b { writing-mode: vertical-rl; padding: 6px 0; }
+
+@media (max-width: 600px) {
+  .site-header { gap: var(--s3); }
+  .header-name { font-size: 1rem; }
+  .header-nav { gap: 11px; flex-wrap: nowrap; }
+  .header-nav a { font-size: 0.8rem; }
+  .blueprint-toggle { padding: 8px; }
+  .blueprint-toggle span { display: none; }
+}

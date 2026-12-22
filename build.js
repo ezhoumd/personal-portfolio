@@ -16,7 +16,7 @@ const path = require('path');
 const PROJECTS = require('./projects.js');
 
 const SITE = 'Ethan Zhou';
-const CSS_VERSION = 32;
+const CSS_VERSION = 33;
 
 const esc = s => String(s).replace(/[&<>"]/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -80,6 +80,13 @@ function page(p) {
         <img src="../${esc(p.img)}" alt="${esc(p.title)}">
       </div>` : '';
 
+  // Interactive CAD model — see viewer.js
+  const cad = p.cad ? `
+        <section class="project-cad">
+          <h2 class="modal-section-heading">Interactive CAD &middot; ${esc(p.cad.label)}</h2>
+          <cad-viewer src="../${esc(p.cad.src)}" poster="../${esc(p.cad.poster)}" label="${esc(p.cad.label)}"${p.cad.rotate ? ` rotate="${esc(p.cad.rotate)}"` : ''}></cad-viewer>
+        </section>` : '';
+
   // Sidebar only exists when there is something to put in it
   const hasSide = (p.stats || []).length || (p.links || []).some(l => l.url && l.url.trim());
 
@@ -99,6 +106,7 @@ function page(p) {
   ${p.img ? `<meta property="og:image" content="../${esc(p.img)}" />` : ''}
   <meta name="twitter:card" content="summary_large_image" />
 
+  <script>try{if(localStorage.getItem('theme')==='blueprint')document.documentElement.dataset.theme='blueprint'}catch{}</script>
   <link rel="icon" href="${FAVICON}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -113,6 +121,7 @@ function page(p) {
       <a href="../#projects">Projects</a>
       <a href="../#background">Background</a>
       <a href="../#contact">Contact</a>
+      <button type="button" class="blueprint-toggle" id="blueprint-toggle" aria-pressed="false" title="Blueprint mode (press B)" aria-label="Blueprint mode"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 14V2l12 12z"/><path d="M5 11V8.5L7.5 11z"/></svg><span>Blueprint</span></button>
     </nav>
   </header>
 
@@ -126,6 +135,7 @@ function page(p) {
           <span class="wip-badge">In Progress</span>
           <span>This write-up is still being built out &mdash; more detail, photos, and files coming soon.</span>
         </div>` : ''}
+${cad}
         <div class="project-layout${hasSide ? '' : ' project-layout--single'}">
 
           <div class="project-main">
@@ -161,6 +171,8 @@ ${gallery}
   </footer>
 
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script src="../site.js?v=${CSS_VERSION}"></script>${p.cad ? `
+  <script type="module" src="../viewer.js?v=${CSS_VERSION}"></script>` : ''}
 </body>
 </html>
 `;

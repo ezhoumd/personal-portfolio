@@ -12,6 +12,10 @@
    Every project has a `links:` array. Paste a URL into a slot's
    `url: ''` and a button with that slot's `label` appears on the
    project page. Leave a url empty and its button stays hidden.
+
+   Optional extras:
+     clip: 'clips/x.mp4'   short muted video, plays when the card is hovered
+     cad:  { src, poster, label, rotate? }   interactive 3D model on the project page
 ================================================================ */
 const PROJECTS = [
   {
@@ -23,7 +27,8 @@ const PROJECTS = [
     meta: 'FTC DECODE · Team 6417 Blu Cru',
     cats: ['mechatronics', 'controls', 'mechanical'],
     tags: [['Mechatronics','mechatronics'], ['Controls','controls']],
-    img: 'images/DUGTRIO.png',
+    img: 'images/web/dugtrio.jpg',
+    cad: { src: 'models/dugtrio.glb', poster: 'images/web/dugtrio-cad.webp', label: 'Dugtrio' },
     summary: "The world's only robot with three shooters mounted on a turret. Where most teams shoot one ball at a time and bottleneck on sorting, Dugtrio fires three at once — or completes a motif deliberately — using three independent flywheels.",
     points: [
       'Placed 2nd out of 8,000+ teams globally and 1st in the US',
@@ -98,7 +103,9 @@ const PROJECTS = [
     meta: 'FTC Into the Deep · Team 6417 Blu Cru',
     cats: ['mechatronics', 'controls', 'mechanical'],
     tags: [['Mechatronics','mechatronics'], ['Controls','controls']],
-    img: 'images/BLASTOISE_MTI.jpg',
+    img: 'images/web/blastoise.jpg',
+    clip: 'clips/blastoise.mp4',
+    cad: { src: 'models/blastoise-arm.glb', poster: 'images/web/blastoise-cad.webp', label: 'Telescoping arm', rotate: '0,0,90' },
     summary: 'An all-in-one robot that intakes and scores with a single telescoping arm, eliminating the need for a transfer mechanism entirely. Evolved from our States robot, Wartortle.',
     points: [
       'Peaked at 7th Offensive Power Rating worldwide',
@@ -197,7 +204,8 @@ const PROJECTS = [
     meta: 'Personal project',
     cats: ['mechatronics', 'mechanical', 'manufacturing'],
     tags: [['Mechatronics','mechatronics'], ['Manufacturing','manufacturing']],
-    img: 'images/Recycla.png',
+    img: 'images/web/recycla.jpg',
+    clip: 'clips/recycla.mp4',
     summary: 'Bottle-to-filament recycler that turns used plastic bottles into usable 3D-printer filament.',
     points: [
       'Custom extruder assembly paired with a planetary gearbox',
@@ -215,7 +223,7 @@ const PROJECTS = [
     meta: 'Mechanism design',
     cats: ['mechanical'],
     tags: [['Mechanical Design','mechanical']],
-    img: 'images/Diffy PTO.png',
+    img: 'images/web/diffy-pto.jpg',
     summary: 'Multi-input gearbox that enables dynamic torque sharing between synchronized output mechanisms.',
     points: [],
     links: [
@@ -230,7 +238,7 @@ const PROJECTS = [
     meta: 'Robot localization',
     cats: ['mechatronics', 'controls'],
     tags: [['Controls','controls'], ['Mechatronics','mechatronics']],
-    img: 'images/Linear Odo.png',
+    img: 'images/web/linear-odo.jpg',
     summary: 'Robust, high-precision linear-rail-based robot localization designed to hold accuracy in a high-vibration environment.',
     points: [],
     links: [
