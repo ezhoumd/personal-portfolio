@@ -1984,11 +1984,6 @@ cad-viewer:fullscreen .cad-stage { flex: 1; aspect-ratio: auto; }
   border-radius: 6px;
 }
 
-.turntable {
-  height: 100%;
-  background: url("images/web/dugtrio-turntable.webp") 0 0 / 600% 600% no-repeat;
-}
-
 
 /* ================================================================
    13. MOTION — hover clips, page transitions, filters

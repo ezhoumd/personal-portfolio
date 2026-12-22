@@ -1,6 +1,6 @@
 /* ================================================================
    site.js — behaviour shared by the homepage and every project page:
-   dark mode, hover previews, the turntable, page transitions.
+   dark mode, hover previews, page transitions.
 ================================================================ */
 (() => {
   const root = document.documentElement;
@@ -37,27 +37,6 @@
       v.play().catch(() => {});
     });
     card.addEventListener('mouseleave', () => { v.pause(); v.classList.remove('is-on'); });
-  });
-
-  // --- Turntable: a strip of rendered frames. Turns by itself, follows the mouse ---
-  document.querySelectorAll('.turntable').forEach(el => {
-    const n = +el.dataset.frames;
-    let frame = 0, held = false, seen = false;
-    const show = f => {
-      frame = ((f % n) + n) % n;
-      const i = Math.floor(frame);              // 6 x 6 sheet
-      el.style.backgroundPosition = `${i % 6 * 20}% ${Math.floor(i / 6) * 20}%`;
-    };
-    const card = el.closest('a');
-    card.addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse') return;
-      held = true;
-      const r = card.getBoundingClientRect();
-      show((e.clientX - r.left) / r.width * n);
-    });
-    card.addEventListener('pointerleave', () => { held = false; });
-    new IntersectionObserver(es => { seen = es.at(-1).isIntersecting; }).observe(el);
-    if (!calm) setInterval(() => { if (seen && !held && !document.hidden) show(frame + 1); }, 110);
   });
 
   // --- Clicking a card morphs its picture into the project page's hero ---
