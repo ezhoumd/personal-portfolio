@@ -24,7 +24,7 @@ const VIEWS = {
   },
   intake: {
     label: 'Intake & Transfer', parts: INTAKE, cam: [-330, 830, 1010], at: [40, 30, 260], steps: [], end: 4.5,
-    spinFrom: -0.5, spinTo: 4.2, speed: 1700, note: 'Slowed way down so you can follow it',
+    spinFrom: -0.5, spinTo: 4.2, speed: 1700, note: '0.35x speed',
     on: 'intake', anchor: [150, 62, 396], tag: [190, 70], small: [70, 165],
   },
   drive: {
