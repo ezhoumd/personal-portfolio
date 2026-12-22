@@ -79,7 +79,7 @@ const PROJECTS = [
     meta: 'FTC CENTERSTAGE',
     cats: ['mechatronics', 'controls', 'mechanical'],
     tags: [['Mechatronics','mechatronics'], ['Controls','controls']],
-    img: '',
+    img: 'images/web/david.jpg',
     gallery: [
       { src: 'images/DAVID_claw.jpg', caption: 'Differential claw and turret assembly in carbon fiber', crop: '1/1' },
       { src: 'images/DAVID_hang.jpg', caption: 'Hang test, with both hooks on the bar', crop: '1/1' }
@@ -101,16 +101,25 @@ const PROJECTS = [
     id: 'recycla',
     title: 'Recycla',
     year: '2024–25',
-    wip: true,
     meta: 'Personal project',
-    cats: ['mechatronics', 'mechanical', 'manufacturing'],
-    tags: [['Mechatronics','mechatronics'], ['Manufacturing','manufacturing']],
+    cats: ['manufacturing', 'product'],
+    tags: [['Manufacturing','manufacturing'], ['Product','product']],
     img: 'images/web/recycla.jpg',
     clip: 'clips/recycla.mp4',
     summary: 'Bottle-to-filament recycler that turns used plastic bottles into usable 3D-printer filament.',
-    points: [
-      'Custom extruder assembly paired with a planetary gearbox',
-      '90% faster than comparable open-source designs'
+    hero: false,
+    figure: { src: 'images/web/recycla.jpg', w: 2000, h: 1546, alt: 'Recycla: a white and coral desktop machine with a spool, a heated nozzle, a screen with a control knob, and a bottle cutter', caption: 'The finished machine: bottle cutter, heated nozzle, controls and spool in one box.' },
+    stats: [
+      ['90% faster', 'Than comparable open-source designs'],
+      ['Custom extruder', 'Paired with a planetary gearbox']
+    ],
+    gallery: [
+      { src: 'clips/recycla-cutting.mp4', poster: 'images/web/recycla-cutting.jpg', caption: 'Cutting a bottle into a long, even strip' },
+      { src: 'clips/recycla-pulling.mp4', poster: 'images/web/recycla-pulling.jpg', caption: 'Pulling the strip through the hot nozzle and onto the spool' },
+      { src: 'images/web/recycla-electronics.jpg', caption: 'Inside the case: power supply, wiring and the spool motor' },
+      { src: 'images/web/recycla-hotend.jpg', caption: 'CAD of the nozzle housing, with a cooling fan underneath' },
+      { src: 'images/web/recycla-airflow.jpg', caption: 'Air duct seen from the fan side, with two side channels and a smaller center slot' },
+      { src: 'images/web/recycla-cfd.jpg', caption: 'Airflow simulation of the duct in SimScale. The two side channels each carry about 36.5% of the air, within 1% of each other, and the center slot carries the other 27%.' }
     ],
     links: [
       { label: 'Files', url: '' }
@@ -120,7 +129,6 @@ const PROJECTS = [
     id: 'diffy-pto',
     title: 'Differential Power Takeoff',
     year: '2024',
-    wip: true,
     meta: 'Mechanism design',
     cats: ['mechanical'],
     tags: [['Mechanical Design','mechanical']],
@@ -135,7 +143,6 @@ const PROJECTS = [
     id: 'linear-odo',
     title: 'Linear Odometry',
     year: '2023–24',
-    wip: true,
     meta: 'Robot localization',
     cats: ['mechatronics', 'controls'],
     tags: [['Controls','controls'], ['Mechatronics','mechatronics']],
@@ -150,7 +157,6 @@ const PROJECTS = [
     id: 'cycloidal',
     title: 'Cycloidal Gearbox',
     year: '2026',
-    wip: true,
     meta: 'Mechanism design',
     cats: ['mechanical', 'manufacturing'],
     tags: [['Mechanical Design','mechanical'], ['Manufacturing','manufacturing']],
@@ -205,7 +211,6 @@ const PROJECTS = [
     id: 'pipsqueak',
     title: 'Pipsqueak',
     year: '2026',
-    wip: true,
     meta: 'Nostopharma',
     cats: ['mechatronics', 'product', 'research'],
     tags: [['Mechatronics','mechatronics'], ['Product','product']],
@@ -223,7 +228,6 @@ const PROJECTS = [
     id: 'jhu',
     title: 'Nanoparticle Drug Delivery',
     year: '2025',
-    wip: true,
     meta: 'Johns Hopkins School of Medicine',
     cats: ['research'],
     tags: [['Research','research']],
@@ -243,7 +247,6 @@ const PROJECTS = [
     id: 'geneimmune',
     title: 'Influenza Protein Purification',
     year: '2024',
-    wip: true,
     meta: 'GeneImmune Biotechnology LLC',
     cats: ['research'],
     tags: [['Research','research']],
@@ -278,10 +281,9 @@ const PROJECTS = [
     blurb: 'A robotics kit that costs 60 cents to make, designed as the lowest-barrier first step into STEM for kids aged 4–10.',
     title: 'MiniMe',
     year: '2025',
-    wip: true,
     meta: 'Rockville Science Center · STEM outreach',
-    cats: ['product', 'manufacturing', 'misc'],
-    tags: [['Product','product'], ['Manufacturing','manufacturing']],
+    cats: ['product'],
+    tags: [['Product','product']],
     img: '',
     summary: 'A robotics kit that costs 60 cents to make, designed as the lowest-possible-barrier first step into STEM for kids aged 4–10.',
     points: [

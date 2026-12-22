@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../style.css?v=89" />
+  <link rel="stylesheet" href="../style.css?v=95" />
 </head>
 <body>
 
@@ -35,36 +35,68 @@
     <a class="project-back" href="../#projects">&larr; All projects</a>
 
     <article class="project-article">
-      <div class="project-hero-media">
-        <img src="../images/web/recycla.jpg" alt="Recycla">
-      </div>
 
       <div class="project-body">
-        <div class="wip-notice" role="status">
-          <span class="wip-badge">In Progress</span>
-          <span>This write-up is still being built out &mdash; more detail, photos, and files coming soon.</span>
-        </div>
 
-        <div class="project-layout project-layout--single">
+        <div class="project-layout project-layout--figure">
 
           <div class="project-main">
             <div class="modal-tags">
-              <span class="tag tag--mechatronics">Mechatronics</span>
-          <span class="tag tag--manufacturing">Manufacturing</span>
+              <span class="tag tag--manufacturing">Manufacturing</span>
+          <span class="tag tag--product">Product</span>
             </div>
 
             <h1 class="project-title">Recycla</h1>
             <p class="modal-meta">2024–25 &middot; Personal project</p>
             <p class="modal-summary">Bottle-to-filament recycler that turns used plastic bottles into usable 3D-printer filament.</p>
 
-        <ul class="modal-points">
-          <li>Custom extruder assembly paired with a planetary gearbox</li>
-          <li>90% faster than comparable open-source designs</li>
-        </ul>
+          <div class="side-stats">
+            <div class="mstat">
+              <span class="mstat-value">90% faster</span>
+              <span class="mstat-label">Than comparable open-source designs</span>
+            </div>
+            <div class="mstat">
+              <span class="mstat-value">Custom extruder</span>
+              <span class="mstat-label">Paired with a planetary gearbox</span>
+            </div>
+          </div>
           </div>
 
+        <figure class="project-figure">
+          <img src="../images/web/recycla.jpg" width="2000" height="1546" alt="Recycla: a white and coral desktop machine with a spool, a heated nozzle, a screen with a control knob, and a bottle cutter">
+          <figcaption>The finished machine: bottle cutter, heated nozzle, controls and spool in one box.</figcaption>
+        </figure>
         </div>
 
+        <section class="project-gallery">
+          <h2 class="modal-section-heading">Gallery</h2>
+          <div class="gallery-grid">
+            <figure class="gallery-item">
+              <video src="../clips/recycla-cutting.mp4" poster="../images/web/recycla-cutting.jpg" aria-label="Cutting a bottle into a long, even strip" controls muted loop playsinline preload="none"></video>
+              <figcaption>Cutting a bottle into a long, even strip</figcaption>
+            </figure>
+            <figure class="gallery-item">
+              <video src="../clips/recycla-pulling.mp4" poster="../images/web/recycla-pulling.jpg" aria-label="Pulling the strip through the hot nozzle and onto the spool" controls muted loop playsinline preload="none"></video>
+              <figcaption>Pulling the strip through the hot nozzle and onto the spool</figcaption>
+            </figure>
+            <figure class="gallery-item">
+              <img src="../images/web/recycla-electronics.jpg" alt="Inside the case: power supply, wiring and the spool motor" loading="lazy">
+              <figcaption>Inside the case: power supply, wiring and the spool motor</figcaption>
+            </figure>
+            <figure class="gallery-item">
+              <img src="../images/web/recycla-hotend.jpg" alt="CAD of the nozzle housing, with a cooling fan underneath" loading="lazy">
+              <figcaption>CAD of the nozzle housing, with a cooling fan underneath</figcaption>
+            </figure>
+            <figure class="gallery-item">
+              <img src="../images/web/recycla-airflow.jpg" alt="Air duct seen from the fan side, with two side channels and a smaller center slot" loading="lazy">
+              <figcaption>Air duct seen from the fan side, with two side channels and a smaller center slot</figcaption>
+            </figure>
+            <figure class="gallery-item">
+              <img src="../images/web/recycla-cfd.jpg" alt="Airflow simulation of the duct in SimScale. The two side channels each carry about 36.5% of the air, within 1% of each other, and the center slot carries the other 27%." loading="lazy">
+              <figcaption>Airflow simulation of the duct in SimScale. The two side channels each carry about 36.5% of the air, within 1% of each other, and the center slot carries the other 27%.</figcaption>
+            </figure>
+          </div>
+        </section>
       </div>
     </article>
   </main>
@@ -83,6 +115,6 @@
   </footer>
 
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
-  <script src="../site.js?v=89"></script>
+  <script src="../site.js?v=95"></script>
 </body>
 </html>

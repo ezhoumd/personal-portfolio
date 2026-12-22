@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet" />
   <!-- Bump ?v= when you change style.css so browsers don't serve a cached copy -->
-  <link rel="stylesheet" href="style.css?v=89" />
+  <link rel="stylesheet" href="style.css?v=95" />
 </head>
 <body>
 
@@ -284,7 +284,8 @@
         <button type="button" class="filter-pill" data-filter="manufacturing">Manufacturing</button>
         <button type="button" class="filter-pill" data-filter="product">Product</button>
         <button type="button" class="filter-pill" data-filter="research">Research</button>
-        <button type="button" class="filter-pill" data-filter="misc">Misc</button>
+        <!-- Misc is hidden while no visible project uses it:
+        <button type="button" class="filter-pill" data-filter="misc">Misc</button> -->
       </div>
 
       <!-- Project card grid — cards are generated from the PROJECTS
@@ -558,7 +559,7 @@
     title.appendChild(a);
   });
   </script>
-  <script src="site.js?v=89"></script>
+  <script src="site.js?v=95"></script>
 
 </body>
 </html>

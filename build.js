@@ -16,7 +16,7 @@ const path = require('path');
 const PROJECTS = require('./projects.js');
 
 const SITE = 'Ethan Zhou';
-const CSS_VERSION = 89;
+const CSS_VERSION = 95;
 
 const esc = s => String(s).replace(/[&<>"]/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -62,8 +62,8 @@ function page(p) {
           <h2 class="modal-section-heading">Gallery</h2>
           <div class="gallery-grid">
             ${p.gallery.map(g => `<figure class="gallery-item">
-              <img src="../${esc(g.src)}" alt="${esc(g.caption || p.title)}" loading="lazy"${
-                g.crop ? ` class="is-cropped" style="aspect-ratio:${esc(g.crop)}"` : ''}>
+              ${/\.mp4$/.test(g.src) ? `<video src="../${esc(g.src)}" poster="../${esc(g.poster)}" aria-label="${esc(g.caption)}" controls muted loop playsinline preload="none"></video>` : `<img src="../${esc(g.src)}" alt="${esc(g.caption || p.title)}" loading="lazy"${
+                g.crop ? ` class="is-cropped" style="aspect-ratio:${esc(g.crop)}"` : ''}>`}
               ${g.caption ? `<figcaption>${esc(g.caption)}</figcaption>` : ''}
             </figure>`).join('\n            ')}
           </div>
