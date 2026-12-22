@@ -35,7 +35,7 @@ const PROJECTS = [
     summary: "The only robot in the world with three shooters on a turret. Three independent flywheels fire three balls at once, and the turret auto-aims them at the goal. I solely owned the drivetrain, the turret, and the electronics systems.",
     figure: { wide: true, src: 'images/web/dugtrio-iterations.webp', w: 1840, h: 880, alt: 'Three versions of Dugtrio. V1, November: 50 lb six-wheel drivetrain, linked triple shooter, 18-inch lift, 3-channel intake. V2, January: single-channel intake, independent flywheels with 40% better accuracy, 90% more scoring. V3, April: linked hoods, 70% faster turret, more consistent auto-aim, and a ramp that prevents over-possession.', caption: 'Three versions in one season, from November to the World Championship in April.' },
     more: { label: 'Read our technical portfolio (PDF)', url: 'files/dugtrio-technical-portfolio.pdf' },
-    // video: { id: 'YOUTUBE_ID', start: 0, title: '' },   // waiting on the link
+    video: { id: 'ZEzRZXUkgEI', start: 25170, title: '2026 FIRST Championship, Goodall Division, Qualification 46 (6417 on blue)' },   // 6:59:30
     stats: [
       ['2nd in the world', 'Of 8,000+ FTC teams, and 1st in the US'],
       ['Worlds Division Inspire Winner', 'Top award, given to 6 of 8,000+ teams'],
