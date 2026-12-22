@@ -1,51 +1,26 @@
 /* ================================================================
    site.js — behaviour shared by the homepage and every project page:
-   blueprint mode, hover previews, the turntable, page transitions.
+   dark mode, hover previews, the turntable, page transitions.
 ================================================================ */
 (() => {
   const root = document.documentElement;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canHover = matchMedia('(hover: hover)').matches;
 
-  // --- Blueprint mode: nav button or the B key, remembered between visits ---
+  // --- Dark mode: the nav button, remembered between visits ---
   // (the saved choice is applied by a one-liner in <head>, before first paint)
-  const btn = document.getElementById('blueprint-toggle');
-  const isOn = () => root.dataset.theme === 'blueprint';
-  function setBlueprint(on) {
-    if (on) root.dataset.theme = 'blueprint'; else delete root.dataset.theme;
-    btn?.setAttribute('aria-pressed', on);
-    try { localStorage.setItem('theme', on ? 'blueprint' : ''); } catch {}
-    if (!on) dims.hidden = true;
-  }
-  function toggle() {
-    const flip = () => setBlueprint(!isOn());
+  const btn = document.getElementById('theme-toggle');
+  const isDark = () => root.dataset.theme === 'dark';
+  btn?.setAttribute('aria-pressed', isDark());
+  btn?.addEventListener('click', () => {
+    const flip = () => {
+      const on = !isDark();
+      if (on) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+      btn.setAttribute('aria-pressed', on);
+      try { localStorage.setItem('theme', on ? 'dark' : ''); } catch {}
+    };
     if (!document.startViewTransition || calm) return flip();
     document.startViewTransition(flip).ready.catch(() => {});
-  }
-  btn?.setAttribute('aria-pressed', isOn());
-  btn?.addEventListener('click', toggle);
-  document.addEventListener('keydown', e => {
-    if (e.key.toLowerCase() !== 'b' || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.target.closest('input, textarea, select, [contenteditable]')) return;
-    toggle();
-  });
-
-  // --- In blueprint mode, cards get dimensioned like a drawing on hover ---
-  const dims = document.createElement('div');
-  dims.className = 'dims';
-  dims.hidden = true;
-  dims.setAttribute('aria-hidden', 'true');
-  dims.innerHTML = '<span class="dim dim-w"><b></b></span><span class="dim dim-h"><b></b></span>';
-  document.body.append(dims);
-  if (canHover) document.addEventListener('mouseover', e => {
-    const card = isOn() && e.target.closest('.project-card, .featured-card, .profile-card, .project-article');
-    dims.hidden = !card;
-    if (!card) return;
-    // offset sizes ignore the hover transform, so the numbers don't wobble
-    const r = card.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
-    dims.style.cssText = `left:${r.left + r.width / 2 - w / 2 + scrollX}px;top:${r.top + r.height / 2 - h / 2 + scrollY}px;width:${w}px;height:${h}px`;
-    dims.querySelector('.dim-w b').textContent = w;
-    dims.querySelector('.dim-h b').textContent = h;
   });
 
   // --- Cards with a clip play it on hover; it only downloads when needed ---

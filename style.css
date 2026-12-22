@@ -849,7 +849,7 @@ a {
 
 .skills-domains {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: var(--s6);
   margin-top: var(--s4);
 }
@@ -1856,7 +1856,8 @@ a.featured-card {
 
 .project-cad { margin-bottom: var(--s6); }
 
-cad-viewer {
+cad-viewer,
+robot-viewer {
   display: block;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -1898,9 +1899,14 @@ cad-viewer {
 
 .cad-hint {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: var(--s3);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  bottom: var(--s2);
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--stage-edge) 82%, transparent);
   text-align: center;
   font-size: 0.8rem;
   color: var(--muted);
@@ -2002,7 +2008,7 @@ cad-viewer:fullscreen .cad-stage { flex: 1; aspect-ratio: auto; }
   height: 100%;
   object-fit: cover;
   opacity: 0;
-  transition: opacity 0.25s ease;
+  transition: opacity 1s ease;
 }
 .card-clip.is-on { opacity: 1; }
 
@@ -2023,15 +2029,14 @@ cad-viewer:fullscreen .cad-stage { flex: 1; aspect-ratio: auto; }
 
 
 /* ================================================================
-   14. BLUEPRINT MODE — the site as an engineering drawing.
-   Toggled from the nav or with the B key (site.js).
+   14. DARK MODE — toggled from the nav (site.js).
 ================================================================ */
 
 :root { --stage-edge: #EFE4CC; }
 
 .header-nav { align-items: center; }
 
-.blueprint-toggle {
+.theme-toggle {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -2039,97 +2044,198 @@ cad-viewer:fullscreen .cad-stage { flex: 1; aspect-ratio: auto; }
   font: 600 0.8rem var(--font-sans);
   color: var(--sage-dark);
   background: transparent;
-  border: 1.5px dashed var(--sage);
-  border-radius: 6px;
+  border: 1.5px solid var(--sage);
+  border-radius: 999px;
   cursor: pointer;
   transition: background var(--ease), color var(--ease);
 }
-.blueprint-toggle:hover,
-.blueprint-toggle[aria-pressed="true"] {
+.theme-toggle:hover,
+.theme-toggle[aria-pressed="true"] {
   background: var(--sage);
   border-style: solid;
   color: #fff;
 }
 
-:root[data-theme="blueprint"] {
+[data-theme="dark"] {
   color-scheme: dark;
-  --page:        #0E2F4F;
-  --card:        #123A60;
-  --card-soft:   #17456F;
-  --stage-edge:  #0C2A47;
-  --border:      #4C7FAB;
-  --border-blue: #2F5F8A;
-  --text:        #F0F7FC;
-  --muted:       #B5D0E4;
-  --muted-light: #93B6D0;
-  --sage:        #2B729E;
-  --sage-pale:   #1B4E7A;
-  --sage-dark:   #9AD6F5;
+  --page:        #141B21;
+  --card:        #1E272F;
+  --card-soft:   #28333C;
+  --border:      #3B4852;
+  --border-blue: #2C3841;
+  --text:        #EDF1F3;
+  --muted:       #B0BDC6;
+  --muted-light: #8E9DA8;
+  --sage:        #3F7A5C;
+  --sage-pale:   #24382E;
+  --sage-dark:   #9FD3B5;
   --clay:        #B0522F;
-  --clay-pale:   #3B3B4A;
-  --clay-text:   #FFBE9F;
-  --radius-sm: 2px; --radius-md: 2px; --radius-lg: 2px; --radius-xl: 2px;
-  --shadow-sm: none; --shadow-md: none; --shadow-lg: none; --shadow-warm: none;
+  --clay-pale:   #40291F;
+  --clay-text:   #F2AE8E;
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 10px 32px rgba(0, 0, 0, 0.4);
+  --shadow-warm: 0 4px 20px rgba(0, 0, 0, 0.4);
 }
-
-/* Drafting paper: 24px squares, heavier every fifth line */
-[data-theme="blueprint"] body {
-  background-image:
-    linear-gradient(rgba(154, 214, 245, 0.13) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(154, 214, 245, 0.13) 1px, transparent 1px),
-    linear-gradient(rgba(154, 214, 245, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(154, 214, 245, 0.055) 1px, transparent 1px);
-  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
-}
-[data-theme="blueprint"] .site-header { background: rgba(14, 47, 79, 0.88); }
-[data-theme="blueprint"] :is(.projects-section, .site-footer) { background: rgba(8, 28, 48, 0.3); }
-[data-theme="blueprint"] .jump-pill { background: rgba(18, 58, 96, 0.94); }
-[data-theme="blueprint"] :is(.jump-arrow) { color: var(--clay-text); }
-[data-theme="blueprint"] .jump-ring-fill { stroke: var(--clay-text); }
-[data-theme="blueprint"] .tag {
+[data-theme="dark"] body { background-image: radial-gradient(ellipse 80% 60% at 50% 0%, #1D2A33 0%, transparent 70%); }
+/* The robots are largely black, so their backdrop stays a mid grey-blue */
+[data-theme="dark"] .cad-stage { --card-soft: #7D8D98; --stage-edge: #51606B; }
+[data-theme="dark"] .cad-stage :is(button, .rv-card) { --card-soft: #28333C; }
+[data-theme="dark"] .cad-hint { background: rgba(30, 39, 47, 0.82); }
+[data-theme="dark"] .site-header { background: rgba(20, 27, 33, 0.88); }
+[data-theme="dark"] :is(.projects-section, .site-footer) { background: rgba(0, 0, 0, 0.16); }
+[data-theme="dark"] .jump-pill { background: rgba(40, 51, 60, 0.94); }
+[data-theme="dark"] :is(.jump-arrow) { color: var(--clay-text); }
+[data-theme="dark"] .jump-ring-fill { stroke: var(--clay-text); }
+[data-theme="dark"] .tag {
   background: transparent;
   color: var(--sage-dark);
   border-color: var(--border);
 }
-/* Text that uses the fill colours needs the lighter tints on navy */
-[data-theme="blueprint"] :is(.profile-subtitle, .fcard-link, .pcard-link, .modal-meta, .pub-arrow) { color: var(--sage-dark); }
-[data-theme="blueprint"] .header-nav a:hover { color: var(--sage-dark); }
-[data-theme="blueprint"] .img-placeholder { background: var(--card-soft); }
-[data-theme="blueprint"] .wip-badge { border-color: var(--clay-text); }
-[data-theme="blueprint"] .wip-notice { border-color: var(--clay-text); }
-[data-theme="blueprint"] :is(.mstat-value) { color: var(--clay-text); }
-[data-theme="blueprint"] :is(.see-all, .fcard-link, .pcard-link, .project-back):hover { color: #fff; }
-
-/* Dimension lines around the hovered card */
-.dims { position: absolute; z-index: 50; pointer-events: none; }
-.dims[hidden] { display: none; }
-.dim {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.dim-w { left: 0; right: 0; top: -20px; height: 12px; border: solid var(--sage-dark); border-width: 0 1px; }
-.dim-h { top: 0; bottom: 0; right: -20px; width: 12px; border: solid var(--sage-dark); border-width: 1px 0; }
-.dim::before { content: ""; position: absolute; background: var(--sage-dark); }
-.dim-w::before { left: 0; right: 0; height: 1px; }
-.dim-h::before { top: 0; bottom: 0; width: 1px; }
-.dim b {
-  position: relative;
-  padding: 0 6px;
-  font-size: 0.7rem;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  color: var(--sage-dark);
-  background: var(--page);
-}
-.dim-h b { writing-mode: vertical-rl; padding: 6px 0; }
+/* Text that uses the fill colours needs the lighter tints */
+[data-theme="dark"] :is(.profile-subtitle, .fcard-link, .pcard-link, .modal-meta, .pub-arrow) { color: var(--sage-dark); }
+[data-theme="dark"] .header-nav a:hover { color: var(--sage-dark); }
+[data-theme="dark"] .img-placeholder { background: var(--card-soft); }
+[data-theme="dark"] .wip-badge { border-color: var(--clay-text); }
+[data-theme="dark"] .wip-notice { border-color: var(--clay-text); }
+[data-theme="dark"] :is(.mstat-value) { color: var(--clay-text); }
+[data-theme="dark"] :is(.see-all, .fcard-link, .pcard-link, .project-back):hover { color: #fff; }
 
 @media (max-width: 600px) {
   .site-header { gap: var(--s3); }
   .header-name { font-size: 1rem; }
   .header-nav { gap: 11px; flex-wrap: nowrap; }
   .header-nav a { font-size: 0.8rem; }
-  .blueprint-toggle { padding: 8px; }
-  .blueprint-toggle span { display: none; }
+  .theme-toggle { padding: 8px; }
+  .theme-toggle span { display: none; }
 }
+
+
+/* ================================================================
+   15. PROJECT PAGE EXTRAS — labelled figure, video, closing link
+================================================================ */
+/* Pages with a labelled figure: words and stats beside the picture */
+.project-layout--figure {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--s6);
+  margin-bottom: var(--s6);
+}
+.project-layout--figure .side-stats { margin-top: var(--s4); }
+@media (max-width: 900px) {
+  .project-layout--figure { grid-template-columns: minmax(0, 1fr); }
+}
+
+.project-figure {
+  margin: 0;
+  background: #fff;               /* the render has black label text */
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.project-figure img { width: 100%; height: auto; }
+.project-figure figcaption {
+  padding: var(--s3) var(--s4);
+  font-size: 0.85rem;
+  color: var(--muted);
+  background: var(--card-soft);
+}
+.project-video { margin: var(--s6) 0; }
+.project-video iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.project-video p { margin-top: var(--s2); font-size: 0.85rem; color: var(--muted); }
+.project-more {
+  margin-top: var(--s6);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--border);
+}
+.project-more a { font-weight: 600; color: var(--sage-dark); text-decoration: underline; text-underline-offset: 3px; }
+
+
+/* ================================================================
+   16. ROBOT VIEWER — callouts over the articulated model (robot.js)
+================================================================ */
+.rv-tag, .rv-back, .rv-replay {
+  position: absolute;
+  z-index: 2;
+  min-height: 40px;
+  padding: 0 16px;
+  font: 600 0.88rem var(--font-sans);
+  color: var(--text);
+  background: var(--card-soft);
+  border: 1.5px solid var(--sage);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.rv-tag { left: 0; top: 0; white-space: nowrap; }
+.rv-back { left: var(--s3); top: var(--s3); }
+.rv-replay { right: var(--s3); top: var(--s3); border-color: var(--border); }
+.rv-tag:hover, .rv-back:hover, .rv-replay:hover { background: var(--sage); border-color: var(--sage); color: #fff; }
+.rv-tag[hidden], .rv-back[hidden], .rv-replay[hidden], .rv-lines[hidden] { display: none; }
+.rv-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  stroke: var(--clay);
+  stroke-width: 2;
+}
+.rv-lines marker path { fill: var(--clay); stroke: none; }
+
+/* The hang card: a stopwatch for the four second pull */
+.rv-card {
+  position: absolute;
+  right: var(--s4);
+  top: 26%;
+  display: none;
+  grid-template-columns: auto 1fr;
+  gap: var(--s3);
+  align-items: center;
+  width: 290px;
+  padding: var(--s3) var(--s4) var(--s3) var(--s3);
+  border: 2px solid var(--sage);
+  border-radius: 18px;
+  background: var(--card-soft);
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.rv-card.is-up { display: grid; animation: rv-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.rv-card.is-done { border-color: var(--clay); animation: rv-done 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.rv-words strong { display: block; font-family: var(--font-display, inherit); font-size: 1.12rem; line-height: 1.2; color: var(--text); margin-bottom: 3px; }
+.rv-dial { position: relative; display: grid; place-content: center; width: 80px; height: 80px; text-align: center; color: var(--text); }
+.rv-dial svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.rv-dial circle { fill: none; stroke: var(--border); stroke-width: 6; }
+.rv-dial .rv-sweep { stroke: var(--clay); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: var(--sweep, 1); }
+.rv-dial b { font-size: 1.5rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.rv-dial small { font-size: 0.66rem; color: var(--muted); }
+.rv-cogs { position: absolute; top: -21px; right: 18px; display: flex; }
+.rv-cog { width: 34px; fill: var(--sage); stroke: var(--card-soft); stroke-width: 1; animation: rv-turn 2.4s linear infinite; }
+.rv-cog + .rv-cog { margin: 8px 0 0 -6px; fill: var(--clay); animation-direction: reverse; }
+.is-done .rv-cog { animation-play-state: paused; }
+.rv-sparks { position: absolute; left: 55px; top: 50%; }
+.rv-sparks i { position: absolute; width: 8px; height: 8px; margin: -4px; border-radius: 2px; background: var(--c); opacity: 0; }
+.is-done .rv-sparks i { animation: rv-spark 0.9s cubic-bezier(0.15, 0.7, 0.3, 1); }
+@keyframes rv-in { from { transform: translateY(24px) scale(0.6); opacity: 0; } }
+@keyframes rv-done { 0% { transform: scale(1); } 35% { transform: scale(1.09) rotate(-1.5deg); } 100% { transform: scale(1); } }
+@keyframes rv-turn { to { transform: rotate(360deg); } }
+@keyframes rv-spark {
+  from { transform: rotate(var(--a)) translateX(34px); opacity: 1; }
+  to { transform: rotate(var(--a)) translateX(var(--d)) rotate(200deg) scale(0.4); opacity: 0; }
+}
+@media (max-width: 700px) {
+  .rv-card { left: var(--s2); right: var(--s2); top: auto; bottom: 48px; width: auto; gap: var(--s2); padding: var(--s2); font-size: 0.74rem; line-height: 1.3; }
+  .rv-words strong { font-size: 0.95rem; }
+  .rv-dial { width: 54px; height: 54px; }
+  .rv-dial b { font-size: 1.05rem; }
+  .rv-cog { width: 26px; }
+  .rv-cogs { top: -16px; }
+  .rv-sparks { left: 35px; }
+}
+@media (prefers-reduced-motion: reduce) { .rv-card, .rv-card.is-up, .rv-card.is-done, .rv-cog, .is-done .rv-sparks i { animation: none; } }

@@ -15,6 +15,8 @@
 
    Optional extras:
      clip: 'clips/x.mp4'   short muted video, plays when the card is hovered
+     hero: false           no large photo at the top; the page opens on the text
+     figure, video, more   captioned image, YouTube embed, closing link (see Blastoise)
      cad:  { src, poster, label, rotate? }   interactive 3D model on the project page
 ================================================================ */
 const PROJECTS = [
@@ -99,74 +101,21 @@ const PROJECTS = [
     blurb: 'All-in-one robot that intakes and scores with a single 34-inch telescoping arm, eliminating the transfer mechanism entirely.',
     title: 'Blastoise',
     year: '2024–25',
-    wip: true,
     meta: 'FTC Into the Deep · Team 6417 Blu Cru',
     cats: ['mechatronics', 'controls', 'mechanical'],
     tags: [['Mechatronics','mechatronics'], ['Controls','controls']],
     img: 'images/web/blastoise.jpg',
     clip: 'clips/blastoise.mp4',
-    cad: { src: 'models/blastoise-arm.glb', poster: 'images/web/blastoise-cad.webp', label: 'Telescoping arm', rotate: '0,0,90' },
-    summary: 'An all-in-one robot that intakes and scores with a single telescoping arm, eliminating the need for a transfer mechanism entirely. Evolved from our States robot, Wartortle.',
-    points: [
-      'Peaked at 7th Offensive Power Rating worldwide',
-      'Finished 9/64 at the World Championship',
-      'Placed 13th of 40 at the Multinational Tech Invitational'
-    ],
+    cad: { robot: true, src: 'models/blastoise.glb', poster: 'images/web/blastoise-cad.webp', label: 'Blastoise' },
+    hero: false,
+    summary: 'I designed and built Blastoise with my team for the 2024–25 FTC season. I then fully owned the design and hardware of its rebuild for the Multinational Tech Invitational (MTI), an event for the top 40 teams in the world. The rebuild added 3 new mechanisms and 8 degrees of freedom.',
+    figure: { src: 'images/web/blastoise-labels.webp', w: 1364, h: 1060, alt: 'Labelled CAD render: active intake with clamping latch, 3-stage telescoping tube with 34 inches of extension, chain-driven pivot, 2-stage hanger, and custom drivetrain', caption: 'Subsystem overview of Wartortle, our States robot.' },
+    video: { id: 'mvo7TYptbuo', start: 15, title: 'Multinational Tech Invitational 2025, driver’s view (412 points)' },
+    more: { label: 'Read our full States portfolio (PDF)', url: 'files/blucru-states-portfolio.pdf' },
     stats: [
-      ['7th', 'Offensive Power Rating'],
-      ['34 in', 'arm extension'],
-      ['6 sec', 'sample cycles'],
-      ['L3', 'hang']
-    ],
-    sections: [
-      {
-        heading: 'Telescoping Arm',
-        points: [
-          'Three-stage telescoping tube system with 34 inches of extension',
-          'Cascade-strung with two sets of strings — the second is a backup that improves consistency',
-          'Custom bearing blocks constrain both the inside and outside of the tubes',
-          'Chain-and-sprocket pivot with a custom tensioner at a 152.7:1 ratio — 39 RPM, 205.2 kg·cm of torque',
-          'Pivot is over 80% custom; the arm is pocketed to reduce weight'
-        ]
-      },
-      {
-        heading: 'End Effector',
-        points: [
-          'All-in-one intake/outtake removes the transfer mechanism entirely, embodying the KISS principle',
-          'Active/passive combination: a belt-driven spinner for fast intaking plus a sample-conforming latch for reliable scoring',
-          'Four degrees of freedom — pitch control for multiple scoring angles, rotating wrist for roll control from either side',
-          'Sample-aligning geometry and a limit switch detect and square up blocks',
-          'A scissor-linkage pusher (225 mm extension) was added after Qual 1 to reach vertical blocks at the submersible edge'
-        ]
-      },
-      {
-        heading: 'Two-Stage Hang',
-        points: [
-          'One-of-a-kind passively sprung two-stage hanger with magnetic hooks',
-          'Level 2 uses a sprung bungee cord for instant extension, bracing on the submersible to minimize required torque',
-          'Level 3 uses the extension\'s own speed to throw the magnetic hooks up, with a separate high-torque motor lifting the robot',
-          'A dual-purpose servo acts as both latch and high-torque retraction winch'
-        ]
-      },
-      {
-        heading: 'Drivetrain',
-        points: [
-          'Custom CNC-machined plates with motors embedded into the sides to save space',
-          'Motors lowered to drop center of mass, validated in Onshape center-of-mass simulation before building',
-          'Two dead-wheel odometry pods for localization',
-          'Polycarbonate covers and ramps stop samples falling into the robot'
-        ]
-      },
-      {
-        heading: 'Software',
-        points: [
-          'Affine transformation matrix inverse kinematics relate robot center to end-effector position',
-          'Cubic Hermite splines smoothly control end-effector pathing',
-          'Custom point-to-point PID pathing replaced Road Runner, which was slow and did not correct at the end of trajectories',
-          'AprilTag localization corrects odometry drift, using a linked list of past positions to extrapolate around reading latency',
-          'Voltage compensation normalizes motor power to 12V so behavior stays consistent as the battery drains'
-        ]
-      }
+      ['7th in the world', 'Peak OPR (Offensive Power Rating)'],
+      ['13th of 40', 'Multinational Tech Invitational (MTI)'],
+      ['Worlds Innovate Award', 'Top 0.15% of teams for innovation']
     ],
     links: [
       { label: 'Files', url: '' }

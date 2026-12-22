@@ -12,12 +12,12 @@
   <meta property="og:image" content="../images/web/blastoise.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
 
-  <script>try{if(localStorage.getItem('theme')==='blueprint')document.documentElement.dataset.theme='blueprint'}catch{}</script>
+  <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23B0522F'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-weight='bold' fill='%23F6EEDC' text-anchor='middle'%3EEZ%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../style.css?v=33" />
+  <link rel="stylesheet" href="../style.css?v=45" />
 </head>
 <body>
 
@@ -27,7 +27,7 @@
       <a href="../#projects">Projects</a>
       <a href="../#background">Background</a>
       <a href="../#contact">Contact</a>
-      <button type="button" class="blueprint-toggle" id="blueprint-toggle" aria-pressed="false" title="Blueprint mode (press B)" aria-label="Blueprint mode"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 14V2l12 12z"/><path d="M5 11V8.5L7.5 11z"/></svg><span>Blueprint</span></button>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" title="Dark mode" aria-label="Dark mode"><svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M6.2 1.6a6.6 6.6 0 1 0 8.2 8.2A5.4 5.4 0 0 1 6.2 1.6z"/></svg><span>Dark</span></button>
     </nav>
   </header>
 
@@ -35,21 +35,10 @@
     <a class="project-back" href="../#projects">&larr; All projects</a>
 
     <article class="project-article">
-      <div class="project-hero-media">
-        <img src="../images/web/blastoise.jpg" alt="Blastoise">
-      </div>
 
       <div class="project-body">
-        <div class="wip-notice" role="status">
-          <span class="wip-badge">In Progress</span>
-          <span>This write-up is still being built out &mdash; more detail, photos, and files coming soon.</span>
-        </div>
 
-        <section class="project-cad">
-          <h2 class="modal-section-heading">Interactive CAD &middot; Telescoping arm</h2>
-          <cad-viewer src="../models/blastoise-arm.glb" poster="../images/web/blastoise-cad.webp" label="Telescoping arm" rotate="0,0,90"></cad-viewer>
-        </section>
-        <div class="project-layout">
+        <div class="project-layout project-layout--figure">
 
           <div class="project-main">
             <div class="modal-tags">
@@ -59,89 +48,40 @@
 
             <h1 class="project-title">Blastoise</h1>
             <p class="modal-meta">2024–25 &middot; FTC Into the Deep · Team 6417 Blu Cru</p>
-            <p class="modal-summary">An all-in-one robot that intakes and scores with a single telescoping arm, eliminating the need for a transfer mechanism entirely. Evolved from our States robot, Wartortle.</p>
+            <p class="modal-summary">I designed and built Blastoise with my team for the 2024–25 FTC season. I then fully owned the design and hardware of its rebuild for the Multinational Tech Invitational (MTI), an event for the top 40 teams in the world. The rebuild added 3 new mechanisms and 8 degrees of freedom.</p>
 
-        <ul class="modal-points">
-          <li>Peaked at 7th Offensive Power Rating worldwide</li>
-          <li>Finished 9/64 at the World Championship</li>
-          <li>Placed 13th of 40 at the Multinational Tech Invitational</li>
-        </ul>
-        <section class="modal-section">
-          <h2 class="modal-section-heading">Telescoping Arm</h2>
-          <ul class="modal-points">
-            <li>Three-stage telescoping tube system with 34 inches of extension</li>
-            <li>Cascade-strung with two sets of strings — the second is a backup that improves consistency</li>
-            <li>Custom bearing blocks constrain both the inside and outside of the tubes</li>
-            <li>Chain-and-sprocket pivot with a custom tensioner at a 152.7:1 ratio — 39 RPM, 205.2 kg·cm of torque</li>
-            <li>Pivot is over 80% custom; the arm is pocketed to reduce weight</li>
-          </ul>
-        </section>
-
-        <section class="modal-section">
-          <h2 class="modal-section-heading">End Effector</h2>
-          <ul class="modal-points">
-            <li>All-in-one intake/outtake removes the transfer mechanism entirely, embodying the KISS principle</li>
-            <li>Active/passive combination: a belt-driven spinner for fast intaking plus a sample-conforming latch for reliable scoring</li>
-            <li>Four degrees of freedom — pitch control for multiple scoring angles, rotating wrist for roll control from either side</li>
-            <li>Sample-aligning geometry and a limit switch detect and square up blocks</li>
-            <li>A scissor-linkage pusher (225 mm extension) was added after Qual 1 to reach vertical blocks at the submersible edge</li>
-          </ul>
-        </section>
-
-        <section class="modal-section">
-          <h2 class="modal-section-heading">Two-Stage Hang</h2>
-          <ul class="modal-points">
-            <li>One-of-a-kind passively sprung two-stage hanger with magnetic hooks</li>
-            <li>Level 2 uses a sprung bungee cord for instant extension, bracing on the submersible to minimize required torque</li>
-            <li>Level 3 uses the extension's own speed to throw the magnetic hooks up, with a separate high-torque motor lifting the robot</li>
-            <li>A dual-purpose servo acts as both latch and high-torque retraction winch</li>
-          </ul>
-        </section>
-
-        <section class="modal-section">
-          <h2 class="modal-section-heading">Drivetrain</h2>
-          <ul class="modal-points">
-            <li>Custom CNC-machined plates with motors embedded into the sides to save space</li>
-            <li>Motors lowered to drop center of mass, validated in Onshape center-of-mass simulation before building</li>
-            <li>Two dead-wheel odometry pods for localization</li>
-            <li>Polycarbonate covers and ramps stop samples falling into the robot</li>
-          </ul>
-        </section>
-
-        <section class="modal-section">
-          <h2 class="modal-section-heading">Software</h2>
-          <ul class="modal-points">
-            <li>Affine transformation matrix inverse kinematics relate robot center to end-effector position</li>
-            <li>Cubic Hermite splines smoothly control end-effector pathing</li>
-            <li>Custom point-to-point PID pathing replaced Road Runner, which was slow and did not correct at the end of trajectories</li>
-            <li>AprilTag localization corrects odometry drift, using a linked list of past positions to extrapolate around reading latency</li>
-            <li>Voltage compensation normalizes motor power to 12V so behavior stays consistent as the battery drains</li>
-          </ul>
-        </section>
-          </div>
-
-          <aside class="project-side">
           <div class="side-stats">
             <div class="mstat">
-              <span class="mstat-value">7th</span>
-              <span class="mstat-label">Offensive Power Rating</span>
+              <span class="mstat-value">7th in the world</span>
+              <span class="mstat-label">Peak OPR (Offensive Power Rating)</span>
             </div>
             <div class="mstat">
-              <span class="mstat-value">34 in</span>
-              <span class="mstat-label">arm extension</span>
+              <span class="mstat-value">13th of 40</span>
+              <span class="mstat-label">Multinational Tech Invitational (MTI)</span>
             </div>
             <div class="mstat">
-              <span class="mstat-value">6 sec</span>
-              <span class="mstat-label">sample cycles</span>
-            </div>
-            <div class="mstat">
-              <span class="mstat-value">L3</span>
-              <span class="mstat-label">hang</span>
+              <span class="mstat-value">Worlds Innovate Award</span>
+              <span class="mstat-label">Top 0.15% of teams for innovation</span>
             </div>
           </div>
-          </aside>
+          </div>
+
+        <figure class="project-figure">
+          <img src="../images/web/blastoise-labels.webp" width="1364" height="1060" alt="Labelled CAD render: active intake with clamping latch, 3-stage telescoping tube with 34 inches of extension, chain-driven pivot, 2-stage hanger, and custom drivetrain">
+          <figcaption>Subsystem overview of Wartortle, our States robot.</figcaption>
+        </figure>
         </div>
 
+        <section class="project-cad">
+          <h2 class="modal-section-heading">Interactive CAD &middot; Blastoise</h2>
+          <robot-viewer src="../models/blastoise.glb" poster="../images/web/blastoise-cad.webp" label="Blastoise"></robot-viewer>
+        </section>
+        <section class="project-video">
+          <h2 class="modal-section-heading">Watch it run</h2>
+          <iframe src="https://www.youtube-nocookie.com/embed/mvo7TYptbuo?start=15&amp;rel=0" title="Multinational Tech Invitational 2025, driver’s view (412 points)" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <p>Multinational Tech Invitational 2025, driver’s view (412 points)</p>
+        </section>
+        <p class="project-more">Want more detail? <a href="../files/blucru-states-portfolio.pdf" target="_blank" rel="noopener">Read our full States portfolio (PDF)</a></p>
       </div>
     </article>
   </main>
@@ -160,7 +100,7 @@
   </footer>
 
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
-  <script src="../site.js?v=33"></script>
-  <script type="module" src="../viewer.js?v=33"></script>
+  <script src="../site.js?v=45"></script>
+  <script type="module" src="../robot.js?v=45"></script>
 </body>
 </html>

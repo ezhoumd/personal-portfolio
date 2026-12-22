@@ -16,7 +16,7 @@ const path = require('path');
 const PROJECTS = require('./projects.js');
 
 const SITE = 'Ethan Zhou';
-const CSS_VERSION = 33;
+const CSS_VERSION = 45;
 
 const esc = s => String(s).replace(/[&<>"]/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -75,16 +75,32 @@ function page(p) {
           ${links.map(l => `<a class="btn btn-primary" href="${esc(l.url.trim())}" target="_blank" rel="noopener">${esc(l.label)} &#8599;</a>`).join('\n          ')}
         </div>` : '';
 
-  const media = p.img ? `
+  const media = p.img && p.hero !== false ? `
       <div class="project-hero-media">
         <img src="../${esc(p.img)}" alt="${esc(p.title)}">
       </div>` : '';
+
+  const figure = p.figure ? `
+        <figure class="project-figure">
+          <img src="../${esc(p.figure.src)}" width="${p.figure.w}" height="${p.figure.h}" alt="${esc(p.figure.alt)}">
+          <figcaption>${esc(p.figure.caption)}</figcaption>
+        </figure>` : '';
+
+  const video = p.video ? `
+        <section class="project-video">
+          <h2 class="modal-section-heading">Watch it run</h2>
+          <iframe src="https://www.youtube-nocookie.com/embed/${esc(p.video.id)}?start=${p.video.start || 0}&amp;rel=0" title="${esc(p.video.title)}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <p>${esc(p.video.title)}</p>
+        </section>` : '';
+
+  const more = p.more ? `
+        <p class="project-more">Want more detail? <a href="../${esc(p.more.url)}" target="_blank" rel="noopener">${esc(p.more.label)}</a></p>` : '';
 
   // Interactive CAD model — see viewer.js
   const cad = p.cad ? `
         <section class="project-cad">
           <h2 class="modal-section-heading">Interactive CAD &middot; ${esc(p.cad.label)}</h2>
-          <cad-viewer src="../${esc(p.cad.src)}" poster="../${esc(p.cad.poster)}" label="${esc(p.cad.label)}"${p.cad.rotate ? ` rotate="${esc(p.cad.rotate)}"` : ''}></cad-viewer>
+          <${p.cad.robot ? 'robot' : 'cad'}-viewer src="../${esc(p.cad.src)}" poster="../${esc(p.cad.poster)}" label="${esc(p.cad.label)}"${p.cad.rotate ? ` rotate="${esc(p.cad.rotate)}"` : ''}></${p.cad.robot ? 'robot' : 'cad'}-viewer>
         </section>` : '';
 
   // Sidebar only exists when there is something to put in it
@@ -106,7 +122,7 @@ function page(p) {
   ${p.img ? `<meta property="og:image" content="../${esc(p.img)}" />` : ''}
   <meta name="twitter:card" content="summary_large_image" />
 
-  <script>try{if(localStorage.getItem('theme')==='blueprint')document.documentElement.dataset.theme='blueprint'}catch{}</script>
+  <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
   <link rel="icon" href="${FAVICON}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -121,7 +137,7 @@ function page(p) {
       <a href="../#projects">Projects</a>
       <a href="../#background">Background</a>
       <a href="../#contact">Contact</a>
-      <button type="button" class="blueprint-toggle" id="blueprint-toggle" aria-pressed="false" title="Blueprint mode (press B)" aria-label="Blueprint mode"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 14V2l12 12z"/><path d="M5 11V8.5L7.5 11z"/></svg><span>Blueprint</span></button>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" title="Dark mode" aria-label="Dark mode"><svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M6.2 1.6a6.6 6.6 0 1 0 8.2 8.2A5.4 5.4 0 0 1 6.2 1.6z"/></svg><span>Dark</span></button>
     </nav>
   </header>
 
@@ -135,8 +151,8 @@ function page(p) {
           <span class="wip-badge">In Progress</span>
           <span>This write-up is still being built out &mdash; more detail, photos, and files coming soon.</span>
         </div>` : ''}
-${cad}
-        <div class="project-layout${hasSide ? '' : ' project-layout--single'}">
+${p.hero === false ? '' : cad}
+        <div class="project-layout${p.figure ? ' project-layout--figure' : hasSide ? '' : ' project-layout--single'}">
 
           <div class="project-main">
             <div class="modal-tags">
@@ -146,13 +162,13 @@ ${cad}
             <h1 class="project-title">${esc(p.title)}</h1>
             ${(p.year || p.meta) ? `<p class="modal-meta">${[p.year, p.meta].filter(Boolean).map(esc).join(' &middot; ')}</p>` : ''}
             <p class="modal-summary">${esc(p.summary)}</p>
-${points}${sections}${quote}
+${points}${p.figure ? stats + linkRow : ''}${sections}${quote}
           </div>
-${hasSide ? `
+${p.figure ? figure : hasSide ? `
           <aside class="project-side">${stats}${linkRow}
           </aside>` : ''}
         </div>
-${gallery}
+${p.hero === false ? cad : ''}${video}${gallery}${more}
       </div>
     </article>
   </main>
@@ -172,7 +188,7 @@ ${gallery}
 
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
   <script src="../site.js?v=${CSS_VERSION}"></script>${p.cad ? `
-  <script type="module" src="../viewer.js?v=${CSS_VERSION}"></script>` : ''}
+  <script type="module" src="../${p.cad.robot ? 'robot' : 'viewer'}.js?v=${CSS_VERSION}"></script>` : ''}
 </body>
 </html>
 `;
