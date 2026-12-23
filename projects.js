@@ -156,6 +156,7 @@ const PROJECTS = [
       { label: 'Files', url: '' }
     ]
   },
+  /* --- Hidden for now: cycloidal. Delete this comment wrapper to bring it back. ---
   {
     id: 'cycloidal',
     title: 'Cycloidal Gearbox',
@@ -170,6 +171,7 @@ const PROJECTS = [
       { label: 'Files', url: '' }
     ]
   },
+  --- end cycloidal --- */
   /* --- Hidden for now: bambu. Delete this comment wrapper (and restore the trailing comma) to bring it back. ---
   {
     id: 'bambu',

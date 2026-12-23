@@ -21,6 +21,13 @@ const e = n => `images/web/else/${n}.jpg`;
 
 module.exports = [
   {
+    emoji: '🐠', title: 'Planted fish tank', caption: 'Same tank, just under two years apart.',
+    photos: [
+      { src: e('tank-2025'), title: 'January 2025', caption: 'Just planted' },
+      { src: e('tank-2026'), title: 'November 2026', caption: 'Fully grown in' },
+    ],
+  },
+  {
     emoji: '📷', title: 'Photography', caption: 'Shot on a Panasonic TX3.',
     photos: [
       { src: e('junk-boat'), alt: 'Victoria Harbour, Hong Kong', at: [22.2934, 114.1751] },
@@ -35,13 +42,6 @@ module.exports = [
       { src: e('butterflies'), alt: 'Lugard Road, Hong Kong', at: [22.2771, 114.1481] },
       { src: e('sunset'), alt: 'Sunset from Cyberport, Hong Kong', at: [22.2580, 114.1300] },
       { src: e('ships'), alt: 'Two ships passing Lamma Island, from Waterfall Bay, Hong Kong', at: [22.2515, 114.1330] },
-    ],
-  },
-  {
-    emoji: '🐠', title: 'Planted fish tank', caption: 'Same tank, just under two years apart.',
-    photos: [
-      { src: e('tank-2025'), title: 'January 2025', caption: 'Just planted' },
-      { src: e('tank-2026'), title: 'November 2026', caption: 'Fully grown in' },
     ],
   },
 ];
