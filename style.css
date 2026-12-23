@@ -961,7 +961,7 @@ a {
   max-width: var(--max-width);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 1fr));
   gap: var(--s5);
 }
 
@@ -1759,6 +1759,7 @@ a.featured-card {
   align-items: center;
   gap: var(--s2);
   padding: 6px 16px 6px 6px;
+  white-space: nowrap;
   background: rgba(246, 238, 220, 0.94);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -2319,3 +2320,210 @@ cad-viewer:fullscreen .cad-stage { flex: 1; aspect-ratio: auto; }
   pointer-events: none;
 }
 .rv-note[hidden] { display: none; }
+
+
+/* ================================================================
+   BUILD LOG — optional drawer of progress photos on project pages
+================================================================ */
+.log-tab {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transform: translateY(-50%);
+  padding: 18px 13px;
+  border: 0;
+  border-radius: 16px 0 0 16px;
+  background: #A84C2B;
+  color: #fff;
+  font: 600 1rem var(--font-sans);
+  cursor: pointer;
+  box-shadow: 0 6px 22px rgba(34, 48, 58, 0.28);
+  transition: padding 0.2s, background 0.2s;
+}
+.log-label { display: flex; align-items: center; gap: 8px; writing-mode: vertical-rl; text-orientation: sideways; }
+.log-count { writing-mode: horizontal-tb; min-width: 24px; padding: 2px 6px; border-radius: 999px; background: #fff; color: #A84C2B; font-size: 0.82rem; text-align: center; }
+.log-icon { display: grid; place-items: center; }
+.log-tab:hover { padding-right: 22px; background: #8F3F22; }
+.log-tab--plain { background: #35634B; }
+.log-tab--plain:hover { background: #2A503C; }
+.log-tab--plain .log-icon { width: 38px; height: 38px; border-radius: 50%; background: #FBF6EA; color: #35634B; font-size: 1.3rem; line-height: 1; }
+.log-tab--plain .log-icon span { display: block; }
+.log-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 18px;
+  align-self: flex-start;
+  justify-self: start;
+  width: fit-content;
+  padding: 11px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: #A84C2B;
+  color: #fff;
+  font: 600 0.95rem var(--font-sans);
+  cursor: pointer;
+}
+.log-inline:hover { background: #8F3F22; }
+.log-inline:focus-visible { outline: 3px solid var(--sage-dark); outline-offset: 2px; }
+.log-tab:focus-visible, .log-x:focus-visible, .log-step:focus-visible, .log-open:focus-visible { outline: 3px solid var(--sage-dark); outline-offset: 2px; }
+
+html:has(.log-drawer[open]) { overflow: hidden; }
+
+.log-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(440px, 100vw);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: translateX(100%);
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), overlay 0.32s allow-discrete, display 0.32s allow-discrete;
+}
+.log-drawer[open] { transform: none; }
+@starting-style { .log-drawer[open] { transform: translateX(100%); } }
+.log-drawer::backdrop { background: rgba(20, 27, 33, 0.38); }
+
+.log-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 22px 24px 14px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+.log-head h2 { font-size: 1.35rem; line-height: 1.2; }
+.log-head p { color: var(--muted); font-size: 0.88rem; }
+.log-x {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--card-soft);
+  color: var(--text);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* A line down the left ties the entries together as a timeline */
+.log-list { margin: 24px 24px 40px 30px; padding-left: 22px; border-left: 2px solid var(--border); list-style: none; }
+.log-item { position: relative; margin-bottom: 30px; }
+.log-item:last-child { margin-bottom: 0; }
+.log-item::before {
+  content: '';
+  position: absolute;
+  left: -29px;
+  top: 6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--sage-dark);
+  box-shadow: 0 0 0 4px var(--card);
+}
+.log-date { margin-bottom: 8px; font-weight: 600; font-size: 0.92rem; }
+.log-open { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--card-soft); cursor: zoom-in; }
+.log-open img { width: 100%; height: auto; min-height: 120px; object-fit: cover; }
+.log-empty { display: grid; place-items: center; aspect-ratio: 4 / 3; border: 2px dashed var(--border); border-radius: 12px; background: var(--card-soft); color: var(--muted); font-size: 0.88rem; }
+.log-caption { margin-top: 8px; color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+.log-play { position: absolute; inset: 0; margin: auto; width: 52px; height: 52px; border-radius: 50%; background: rgba(20, 27, 33, 0.72); }
+.log-play::after { content: ''; position: absolute; left: 20px; top: 15px; border: solid transparent; border-width: 11px 0 11px 17px; border-left-color: #fff; }
+
+.log-view {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  background: rgba(14, 19, 23, 0.94);
+  color: #fff;
+}
+.log-view[open] { display: grid; grid-template-columns: 72px 1fr 72px; align-items: center; justify-items: center; }
+.log-view figure { grid-column: 2; min-width: 0; text-align: center; }
+.log-stage :is(img, video) { display: block; margin: 0 auto; max-width: 100%; max-height: calc(100dvh - 130px); border-radius: 10px; }
+.log-view figcaption { margin-top: 14px; font-size: 0.95rem; }
+.log-view .log-x { position: absolute; top: 18px; right: 18px; }
+.log-view .log-x, .log-step { border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.12); color: #fff; }
+.log-view .log-x:focus-visible, .log-step:focus-visible { outline-color: #fff; }
+.log-step { grid-row: 1; width: 48px; height: 48px; border-radius: 50%; font-size: 1.7rem; line-height: 1; cursor: pointer; }
+.log-step[data-step="-1"] { grid-column: 1; }
+.log-step[data-step="1"] { grid-column: 3; }
+
+/* "What else I'm into" is a pinboard: tilted cards that drop in one by one */
+.log-drawer--plain { width: min(600px, 100vw); }
+.log-drawer--plain .log-head h2 { font-family: 'DM Serif Display', serif; font-size: 1.9rem; font-weight: 400; }
+.log-drawer--plain .log-list { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 22px; align-items: start; margin: 32px 28px 48px; padding: 0; border: 0; }
+.log-drawer--plain .log-item {
+  --tilt: -2.5deg;
+  --tint: #F3D3C4;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 10px 10px 16px;
+  border-radius: 6px;
+  background: #FFFDF8;
+  color: #22303A;
+  box-shadow: 0 6px 18px rgba(34, 48, 58, 0.2);
+  transform: rotate(var(--tilt));
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.25s;
+  animation: pin-drop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+}
+.log-drawer--plain .log-item:nth-child(even) { --tilt: 2deg; margin-top: 26px; }
+.log-drawer--plain .log-item:nth-child(3n) { --tilt: 1.5deg; }
+.log-drawer--plain .log-item:nth-child(4n + 2) { --tint: #C9E3D3; }
+.log-drawer--plain .log-item:nth-child(4n + 3) { --tint: #C5DFEA; }
+.log-drawer--plain .log-item:nth-child(4n) { --tint: #F2E0A6; }
+.log-drawer--plain .log-item:nth-child(2) { animation-delay: 0.08s; }
+.log-drawer--plain .log-item:nth-child(3) { animation-delay: 0.16s; }
+.log-drawer--plain .log-item:nth-child(4) { animation-delay: 0.24s; }
+.log-drawer--plain .log-item:nth-child(5) { animation-delay: 0.32s; }
+.log-drawer--plain .log-item:nth-child(n + 6) { animation-delay: 0.4s; }
+.log-drawer--plain .log-item:is(:hover, :focus-within) { transform: rotate(0) scale(1.05); box-shadow: 0 14px 32px rgba(34, 48, 58, 0.3); z-index: 1; }
+/* a strip of tape */
+.log-drawer--plain .log-item::before { left: 50%; top: -11px; width: 74px; height: 22px; margin-left: -37px; border-radius: 2px; background: var(--tint); opacity: 0.9; box-shadow: none; transform: rotate(-3deg); }
+.log-drawer--plain :is(.log-open, .log-sticker, .log-empty) { order: -1; border-radius: 4px; }
+.log-drawer--plain .log-open img { aspect-ratio: 1; }
+.log-sticker { display: grid; place-items: center; aspect-ratio: 1; background: var(--tint); font-size: 5rem; line-height: 1; transition: font-size 0.25s; }
+.log-item:hover .log-sticker { font-size: 5.8rem; }
+.log-badge { position: absolute; top: 2px; right: 2px; font-size: 2rem; line-height: 1; transform: rotate(12deg); }
+.log-drawer--plain .log-date { margin: 14px 4px 2px; font: 400 1.25rem 'DM Serif Display', serif; }
+.log-drawer--plain .log-caption { margin: 0 4px; color: #4C6673; font-size: 0.88rem; }
+@keyframes pin-drop { from { opacity: 0; transform: translateY(-40px) rotate(12deg) scale(1.15); } }
+
+/* No spare room at the side: the tab becomes a button in the corner */
+@media (max-width: 1240px) {
+  .log-tab { top: auto; right: 16px; bottom: 16px; flex-direction: row; transform: none; padding: 13px 20px; border-radius: 999px; }
+  .log-tab:hover { padding-right: 20px; }
+  .log-label { writing-mode: horizontal-tb; }
+  /* On the homepage it sits under the profile card, clear of the "Check out my projects!" pill */
+  .log-tab--plain, .log-tab--plain:hover { position: static; justify-self: center; align-self: center; padding: 8px 20px 8px 8px; }
+}
+@media (max-width: 600px) {
+  .log-drawer, .log-drawer--plain { width: 100vw; border-left: 0; }
+  .log-drawer--plain .log-list { gap: 26px 16px; margin: 28px 18px 40px; }
+  .log-sticker { font-size: 4rem; }
+  .log-view[open] { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; padding: 70px 12px 20px; }
+  .log-view figure { grid-column: 1 / -1; grid-row: 1; }
+  .log-step { grid-row: 2; }
+  .log-step[data-step="1"] { grid-column: 2; }
+  .log-stage :is(img, video) { max-height: calc(100dvh - 230px); }
+}
+@media (prefers-reduced-motion: reduce) { .log-drawer, .log-tab, .log-drawer--plain .log-item { transition: none; animation: none; } }
+@media print { .log-tab { display: none; } }

@@ -17,6 +17,9 @@
      clip: 'clips/x.mp4'   short muted video, plays when the card is hovered
      hero: false           no large photo at the top; the page opens on the text
      figure, video, more   captioned image, YouTube embed, closing link (see Blastoise)
+     log:  [{ date: 'Nov 2025', src: 'images/web/x.jpg', caption: 'What changed and why' }]
+           progress photos, oldest first, in a "Build log" drawer on the right edge.
+           For a clip, use an .mp4 src plus a poster image. No entries, no drawer.
      cad:  { src, poster, label, rotate? }   interactive 3D model on the project page
 ================================================================ */
 const PROJECTS = [

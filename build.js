@@ -16,7 +16,7 @@ const path = require('path');
 const PROJECTS = require('./projects.js');
 
 const SITE = 'Ethan Zhou';
-const CSS_VERSION = 96;
+const CSS_VERSION = 99;
 
 const esc = s => String(s).replace(/[&<>"]/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -26,6 +26,49 @@ const FAVICON =
   "%3Crect width='64' height='64' rx='14' fill='%23B0522F'/%3E" +
   "%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-weight='bold' " +
   "fill='%23F6EEDC' text-anchor='middle'%3EEZ%3C/text%3E%3C/svg%3E";
+
+const LOG_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.8"/><path d="m21 15-4.5-4.5L6 21"/></svg>';
+
+// A side drawer behind a tab on the right edge: the build log on project pages
+// and "What else I'm into" on the homepage. The entries sit in a <template>, so
+// nothing downloads until it is opened. No items, no drawer.
+function drawer({ icon, tab, title, sub, kind, root, items }) {
+  if (!items.length) return '';
+  const pic = g => {
+    if (!g.src) return g.placeholder ? '<div class="log-empty">Photo to come</div>' : g.emoji ? `<div class="log-sticker" aria-hidden="true">${esc(g.emoji)}</div>` : '';
+    const clip = /\.mp4$/.test(g.src);
+    return `<button type="button" class="log-open" data-src="${root}${esc(g.src)}" aria-label="View larger: ${esc(g.caption)}"><img src="${root}${esc(clip ? g.poster : g.src)}" alt="" loading="lazy">${clip ? '<span class="log-play" aria-hidden="true"></span>' : ''}</button>`;
+  };
+  return `
+  <button type="button" class="log-tab log-tab--${kind}" aria-haspopup="dialog" data-log-open><span class="log-icon" aria-hidden="true">${icon}</span><span class="log-label">${tab}</span></button>
+  <dialog class="log-drawer log-drawer--${kind}" aria-labelledby="log-title">
+    <div class="log-head">
+      <div><h2 id="log-title">${esc(title)}</h2><p>${esc(sub)}</p></div>
+      <button type="button" class="log-x" data-close aria-label="Close">&times;</button>
+    </div>
+    <ul class="log-list"></ul>
+    <template>${items.map(g => `
+      <li class="log-item">
+        ${g.title ? `<h3 class="log-date">${esc(g.title)}</h3>` : ''}
+        ${pic(g)}${g.src && g.emoji ? `<span class="log-badge" aria-hidden="true">${esc(g.emoji)}</span>` : ''}
+        <p class="log-caption">${esc(g.caption)}</p>
+      </li>`).join('')}
+    </template>
+  </dialog>
+  <dialog class="log-view" aria-label="Photo">
+    <button type="button" class="log-x" data-close aria-label="Close photo">&times;</button>
+    <button type="button" class="log-step" data-step="-1" aria-label="Previous">&#8249;</button>
+    <figure><div class="log-stage"></div><figcaption></figcaption></figure>
+    <button type="button" class="log-step" data-step="1" aria-label="Next">&#8250;</button>
+  </dialog>
+`;
+}
+
+// The homepage is hand-written; only the part between its drawer markers is generated
+const home = (html, items) => html.replace(/(<!-- drawer:start[^>]*-->)[\s\S]*?(\s*<!-- drawer:end -->)/, (m, a, b) => a + drawer({
+  icon: `<span data-cycle="${items.map(i => i.emoji).filter(Boolean).map(esc).join(' ')}">${esc((items.find(i => i.emoji) || {}).emoji || '★')}</span>`,
+  tab: 'What else I&rsquo;m into', title: 'What else I’m into', sub: 'Outside of robots and research', kind: 'plain', root: '', items,
+}).trimEnd() + b);
 
 function page(p) {
   const tags = p.tags.map(([label, cls]) =>
@@ -98,6 +141,12 @@ function page(p) {
   const more = p.more ? `
         <p class="project-more">Want more detail? <a href="../${esc(p.more.url)}" target="_blank" rel="noopener">${esc(p.more.label)}</a></p>` : '';
 
+  const log = p.log || [];
+  const buildLog = drawer({
+    icon: LOG_ICON, tab: `Build log <span class="log-count">${log.length}</span>`, title: 'Build log', sub: `${p.title}, start to finish`, kind: 'timeline', root: '../',
+    items: log.map(g => ({ ...g, title: g.date })),
+  });
+
   // Interactive CAD model — see viewer.js
   const cad = p.cad ? `
         <section class="project-cad">
@@ -164,7 +213,8 @@ ${p.hero === false ? '' : cad}
             <h1 class="project-title">${esc(p.title)}</h1>
             ${(p.year || p.meta) ? `<p class="modal-meta">${[p.year, p.meta].filter(Boolean).map(esc).join(' &middot; ')}</p>` : ''}
             <p class="modal-summary">${esc(p.summary)}</p>
-${points}${beside ? stats + linkRow : ''}${sections}${quote}
+${points}${log.length ? `
+            <button type="button" class="log-inline" aria-haspopup="dialog" data-log-open>${LOG_ICON} See how it was built</button>` : ''}${beside ? stats + linkRow : ''}${sections}${quote}
           </div>
 ${beside ? figure : hasSide ? `
           <aside class="project-side">${stats}${linkRow}
@@ -174,7 +224,7 @@ ${p.figure && !beside ? figure : ''}${p.hero === false ? cad : ''}${video}${gall
       </div>
     </article>
   </main>
-
+${buildLog}
   <footer class="site-footer" id="contact">
     <div class="footer-inner">
       <h2 class="footer-heading">Get in touch</h2>
@@ -196,12 +246,18 @@ ${p.figure && !beside ? figure : ''}${p.hero === false ? cad : ''}${video}${gall
 `;
 }
 
+module.exports = { page, home };
+
 let written = 0;
-for (const p of PROJECTS) {
+if (require.main === module) for (const p of PROJECTS) {
   const dir = path.join(__dirname, p.id);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'index.html'), page(p));
   written++;
   console.log(`  /${p.id}/`);
 }
-console.log(`\nGenerated ${written} project pages.`);
+if (require.main === module) {
+  const file = path.join(__dirname, 'index.html');
+  fs.writeFileSync(file, home(fs.readFileSync(file, 'utf8'), require('./interests.js')));
+}
+if (written) console.log(`\nGenerated ${written} project pages.`);
