@@ -16,7 +16,7 @@ const path = require('path');
 const PROJECTS = require('./projects.js');
 
 const SITE = 'Ethan Zhou';
-const CSS_VERSION = 102;
+const CSS_VERSION = 103;
 
 const esc = s => String(s).replace(/[&<>"]/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -205,7 +205,7 @@ function page(p) {
       <div class="project-body">${p.wip ? `
         <div class="wip-notice" role="status">
           <span class="wip-badge">In Progress</span>
-          <span>This write-up is still being built out &mdash; more detail, photos, and files coming soon.</span>
+          <span>${typeof p.wip === 'string' ? esc(p.wip) : 'This write-up is still being built out &mdash; more detail, photos, and files coming soon.'}</span>
         </div>` : ''}
 ${p.hero === false ? '' : cad}
         <div class="project-layout${beside ? ' project-layout--figure' : p.figure ? ' project-layout--wide' : hasSide ? '' : ' project-layout--single'}">

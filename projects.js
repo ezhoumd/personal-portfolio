@@ -15,6 +15,7 @@
 
    Optional extras:
      clip: 'clips/x.mp4'   short muted video, plays when the card is hovered
+     wip: true             "In Progress" label; use a sentence instead of true to set the page's message
      hero: false           no large photo at the top; the page opens on the text
      figure, video, more   captioned image, YouTube embed, closing link (see Blastoise)
      log:  [{ date: 'Nov 2025', src: 'images/web/x.jpg', caption: 'What changed and why' }]
@@ -129,6 +130,32 @@ const PROJECTS = [
     ]
   },
   {
+    id: 'pipsqueak',
+    title: 'Pipsqueak',
+    year: '2026',
+    meta: 'Contract work for Nostopharma',
+    wip: 'Pipsqueak is being built right now. More photos and test results are on the way.',
+    cats: ['mechatronics', 'product', 'research'],
+    tags: [['Mechatronics','mechatronics'], ['Product','product']],
+    img: 'images/web/pipsqueak.jpg',
+    hero: false,
+    summary: 'Contracted design for a biopharmaceutical company: an automated pipetting platform that generates experimental chemical compound variants.',
+    figure: { src: 'images/web/pipsqueak.jpg', w: 1106, h: 1440, alt: 'Pipsqueak partly assembled: a black aluminum gantry with ball screws, yellow 3D-printed mounts and a metal deck', caption: 'Mid-build: the gantry, the pipetting head and the deck' },
+    stats: [
+      ['3-axis gantry', 'Ball screws and linear rails on every axis'],
+      ['Custom PCB', 'Slots for four stepper drivers on one board']
+    ],
+    points: [
+      'Two matched ball screws move the gantry from both sides, so it stays square',
+      'Printed locators on the metal deck hold labware in the same spot every run',
+      'Servo-driven linkages move parts at the deck, separate from the main gantry',
+      'Power and control sit in their own 3D-printed, fan-cooled case'
+    ],
+    links: [
+      { label: 'Project write-up', url: '' }
+    ]
+  },
+  {
     id: 'diffy-pto',
     title: 'Differential Power Takeoff',
     year: '2024',
@@ -210,23 +237,6 @@ const PROJECTS = [
     ],
     links: [
       { label: 'Files', url: '' }
-    ]
-  },
-  {
-    id: 'pipsqueak',
-    title: 'Pipsqueak',
-    year: '2026',
-    meta: 'Nostopharma',
-    cats: ['mechatronics', 'product', 'research'],
-    tags: [['Mechatronics','mechatronics'], ['Product','product']],
-    img: '',
-    summary: 'Leading design of a 3-axis automated pipetting platform that generates experimental chemical compound variants.',
-    points: [
-      'Managing a client-facing contractor project end to end',
-      'Owning requirements, CAD, prototyping, and design reviews'
-    ],
-    links: [
-      { label: 'Project write-up', url: '' }
     ]
   },
   {

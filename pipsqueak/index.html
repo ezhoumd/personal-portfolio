@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pipsqueak &middot; Ethan Zhou</title>
-  <meta name="description" content="Leading design of a 3-axis automated pipetting platform that generates experimental chemical compound variants." />
+  <meta name="description" content="Contracted design for a biopharmaceutical company: an automated pipetting platform that generates experimental chemical compound variants." />
 
   <meta property="og:type" content="article" />
   <meta property="og:title" content="Pipsqueak &middot; Ethan Zhou" />
-  <meta property="og:description" content="Leading design of a 3-axis automated pipetting platform that generates experimental chemical compound variants." />
-  
+  <meta property="og:description" content="Contracted design for a biopharmaceutical company: an automated pipetting platform that generates experimental chemical compound variants." />
+  <meta property="og:image" content="../images/web/pipsqueak.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
 
   <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../style.css?v=102" />
+  <link rel="stylesheet" href="../style.css?v=103" />
 </head>
 <body>
 
@@ -37,8 +37,12 @@
     <article class="project-article">
 
       <div class="project-body">
+        <div class="wip-notice" role="status">
+          <span class="wip-badge">In Progress</span>
+          <span>Pipsqueak is being built right now. More photos and test results are on the way.</span>
+        </div>
 
-        <div class="project-layout project-layout--single">
+        <div class="project-layout project-layout--figure">
 
           <div class="project-main">
             <div class="modal-tags">
@@ -47,15 +51,31 @@
             </div>
 
             <h1 class="project-title">Pipsqueak</h1>
-            <p class="modal-meta">2026 &middot; Nostopharma</p>
-            <p class="modal-summary">Leading design of a 3-axis automated pipetting platform that generates experimental chemical compound variants.</p>
+            <p class="modal-meta">2026 &middot; Contract work for Nostopharma</p>
+            <p class="modal-summary">Contracted design for a biopharmaceutical company: an automated pipetting platform that generates experimental chemical compound variants.</p>
 
         <ul class="modal-points">
-          <li>Managing a client-facing contractor project end to end</li>
-          <li>Owning requirements, CAD, prototyping, and design reviews</li>
+          <li>Two matched ball screws move the gantry from both sides, so it stays square</li>
+          <li>Printed locators on the metal deck hold labware in the same spot every run</li>
+          <li>Servo-driven linkages move parts at the deck, separate from the main gantry</li>
+          <li>Power and control sit in their own 3D-printed, fan-cooled case</li>
         </ul>
+          <div class="side-stats">
+            <div class="mstat">
+              <span class="mstat-value">3-axis gantry</span>
+              <span class="mstat-label">Ball screws and linear rails on every axis</span>
+            </div>
+            <div class="mstat">
+              <span class="mstat-value">Custom PCB</span>
+              <span class="mstat-label">Slots for four stepper drivers on one board</span>
+            </div>
+          </div>
           </div>
 
+        <figure class="project-figure">
+          <img src="../images/web/pipsqueak.jpg" width="1106" height="1440" alt="Pipsqueak partly assembled: a black aluminum gantry with ball screws, yellow 3D-printed mounts and a metal deck">
+          <figcaption>Mid-build: the gantry, the pipetting head and the deck</figcaption>
+        </figure>
         </div>
 
       </div>
@@ -76,6 +96,6 @@
   </footer>
 
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
-  <script src="../site.js?v=102"></script>
+  <script src="../site.js?v=103"></script>
 </body>
 </html>
