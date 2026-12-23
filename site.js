@@ -47,11 +47,11 @@
     const show = i => {
       at = (i + shots.length) % shots.length;
       const b = shots[at], item = b.closest('.log-item'), clip = /\.mp4$/.test(b.dataset.src);
-      const text = item.querySelector('.log-caption').textContent, date = item.querySelector('.log-date')?.textContent;
+      const text = item.querySelector('.log-caption')?.textContent || '', date = item.querySelector('.log-date')?.textContent;
       const el = document.createElement(clip ? 'video' : 'img');
-      Object.assign(el, clip ? { controls: true, muted: true, loop: true, playsInline: true, autoplay: !calm } : { alt: text }, { src: b.dataset.src });
+      Object.assign(el, clip ? { controls: true, muted: true, loop: true, playsInline: true, autoplay: !calm } : { alt: b.getAttribute('aria-label').replace('View larger: ', '') }, { src: b.dataset.src });
       stage.replaceChildren(el);
-      note.textContent = [date, text].filter(Boolean).join(': ') + ` (${at + 1} of ${shots.length})`;
+      note.textContent = [date, text].filter(Boolean).join(': ') + ` (${at + 1} of ${shots.length})`.slice(text || date ? 0 : 1);
       view.querySelectorAll('.log-step').forEach(s => { s.hidden = shots.length < 2; });
     };
     document.querySelectorAll('[data-log-open]').forEach(b => b.addEventListener('click', () => {

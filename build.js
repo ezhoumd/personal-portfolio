@@ -16,7 +16,7 @@ const path = require('path');
 const PROJECTS = require('./projects.js');
 
 const SITE = 'Ethan Zhou';
-const CSS_VERSION = 99;
+const CSS_VERSION = 101;
 
 const esc = s => String(s).replace(/[&<>"]/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -32,12 +32,15 @@ const LOG_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" st
 // A side drawer behind a tab on the right edge: the build log on project pages
 // and "What else I'm into" on the homepage. The entries sit in a <template>, so
 // nothing downloads until it is opened. No items, no drawer.
+// [22.2934, 114.1751] -> 22.2934° N, 114.1751° E, linked to a map
+const coords = ([lat, lon]) => `<a class="log-coords" href="https://www.google.com/maps?q=${lat},${lon}" target="_blank" rel="noopener">${Math.abs(lat).toFixed(4)}° ${lat < 0 ? 'S' : 'N'}, ${Math.abs(lon).toFixed(4)}° ${lon < 0 ? 'W' : 'E'}</a>`;
+
 function drawer({ icon, tab, title, sub, kind, root, items }) {
   if (!items.length) return '';
   const pic = g => {
     if (!g.src) return g.placeholder ? '<div class="log-empty">Photo to come</div>' : g.emoji ? `<div class="log-sticker" aria-hidden="true">${esc(g.emoji)}</div>` : '';
     const clip = /\.mp4$/.test(g.src);
-    return `<button type="button" class="log-open" data-src="${root}${esc(g.src)}" aria-label="View larger: ${esc(g.caption)}"><img src="${root}${esc(clip ? g.poster : g.src)}" alt="" loading="lazy">${clip ? '<span class="log-play" aria-hidden="true"></span>' : ''}</button>`;
+    return `<button type="button" class="log-open" data-src="${root}${esc(g.src)}" aria-label="View larger: ${esc(g.alt || g.title || g.caption)}"><img src="${root}${esc(g.thumb || (clip ? g.poster : g.src))}" alt="" loading="lazy"${g.pos ? ` style="object-position:${esc(g.pos)}"` : ""}>${clip ? '<span class="log-play" aria-hidden="true"></span>' : ''}</button>`;
   };
   return `
   <button type="button" class="log-tab log-tab--${kind}" aria-haspopup="dialog" data-log-open><span class="log-icon" aria-hidden="true">${icon}</span><span class="log-label">${tab}</span></button>
@@ -47,11 +50,12 @@ function drawer({ icon, tab, title, sub, kind, root, items }) {
       <button type="button" class="log-x" data-close aria-label="Close">&times;</button>
     </div>
     <ul class="log-list"></ul>
-    <template>${items.map(g => `
+    <template>${items.map(g => g.group ? `
+      <li class="log-group"><h3>${g.emoji ? `<span aria-hidden="true">${esc(g.emoji)}</span> ` : ''}${esc(g.title)}</h3><p>${esc(g.caption)}</p></li>` : `
       <li class="log-item">
         ${g.title ? `<h3 class="log-date">${esc(g.title)}</h3>` : ''}
         ${pic(g)}${g.src && g.emoji ? `<span class="log-badge" aria-hidden="true">${esc(g.emoji)}</span>` : ''}
-        <p class="log-caption">${esc(g.caption)}</p>
+        ${g.at || g.caption ? `<p class="log-caption">${g.at ? coords(g.at) : esc(g.caption)}</p>` : ''}
       </li>`).join('')}
     </template>
   </dialog>
@@ -67,7 +71,8 @@ function drawer({ icon, tab, title, sub, kind, root, items }) {
 // The homepage is hand-written; only the part between its drawer markers is generated
 const home = (html, items) => html.replace(/(<!-- drawer:start[^>]*-->)[\s\S]*?(\s*<!-- drawer:end -->)/, (m, a, b) => a + drawer({
   icon: `<span data-cycle="${items.map(i => i.emoji).filter(Boolean).map(esc).join(' ')}">${esc((items.find(i => i.emoji) || {}).emoji || '★')}</span>`,
-  tab: 'What else I&rsquo;m into', title: 'What else I’m into', sub: 'Outside of robots and research', kind: 'plain', root: '', items,
+  tab: 'What else I&rsquo;m into', title: 'What else I’m into', sub: 'Outside of robots and research', kind: 'plain', root: '',
+  items: items.flatMap(i => i.photos ? [{ ...i, group: true }, ...i.photos.map(g => ({ ...g, thumb: g.src.replace(/\.jpg$/, '-s.jpg') }))] : [i]),
 }).trimEnd() + b);
 
 function page(p) {

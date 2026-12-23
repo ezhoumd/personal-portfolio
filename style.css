@@ -2499,12 +2499,21 @@ html:has(.log-drawer[open]) { overflow: hidden; }
 /* a strip of tape */
 .log-drawer--plain .log-item::before { left: 50%; top: -11px; width: 74px; height: 22px; margin-left: -37px; border-radius: 2px; background: var(--tint); opacity: 0.9; box-shadow: none; transform: rotate(-3deg); }
 .log-drawer--plain :is(.log-open, .log-sticker, .log-empty) { order: -1; border-radius: 4px; }
-.log-drawer--plain .log-open img { aspect-ratio: 1; }
+.log-drawer--plain .log-open img { aspect-ratio: 4 / 3; }
 .log-sticker { display: grid; place-items: center; aspect-ratio: 1; background: var(--tint); font-size: 5rem; line-height: 1; transition: font-size 0.25s; }
 .log-item:hover .log-sticker { font-size: 5.8rem; }
 .log-badge { position: absolute; top: 2px; right: 2px; font-size: 2rem; line-height: 1; transform: rotate(12deg); }
 .log-drawer--plain .log-date { margin: 14px 4px 2px; font: 400 1.25rem 'DM Serif Display', serif; }
 .log-drawer--plain .log-caption { margin: 0 4px; color: #4C6673; font-size: 0.88rem; }
+.log-group { grid-column: 1 / -1; }
+.log-group:not(:first-child) { margin-top: 22px; padding-top: 28px; border-top: 1px solid var(--border); }
+.log-group h3 { font: 400 1.5rem 'DM Serif Display', serif; }
+.log-group p { color: var(--muted); font-size: 0.92rem; }
+.log-drawer--plain .log-open ~ .log-caption, .log-drawer--plain .log-date { overflow-wrap: anywhere; }
+.log-drawer--plain .log-item:has(.log-open) .log-date { font-size: 1.05rem; line-height: 1.25; }
+.log-coords { font: 500 0.78rem ui-monospace, SFMono-Regular, Menlo, monospace; color: #35634B; text-decoration: underline; text-decoration-color: rgba(53, 99, 75, 0.35); text-underline-offset: 3px; }
+.log-drawer--plain .log-open:not(.log-date ~ *) ~ .log-caption { margin-top: 12px; }
+.log-coords:hover { text-decoration-color: currentColor; }
 @keyframes pin-drop { from { opacity: 0; transform: translateY(-40px) rotate(12deg) scale(1.15); } }
 
 /* No spare room at the side: the tab becomes a button in the corner */
