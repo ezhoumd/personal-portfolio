@@ -16,7 +16,7 @@ const path = require('path');
 const PROJECTS = require('./projects.js');
 
 const SITE = 'Ethan Zhou';
-const CSS_VERSION = 111;
+const CSS_VERSION = 112;
 
 const esc = s => String(s).replace(/[&<>"]/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -35,7 +35,7 @@ const LOG_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" st
 // [22.2934, 114.1751] -> 22.2934° N, 114.1751° E, linked to a map
 const coords = ([lat, lon]) => `<a class="log-coords" href="https://www.google.com/maps?q=${lat},${lon}" target="_blank" rel="noopener">${Math.abs(lat).toFixed(4)}° ${lat < 0 ? 'S' : 'N'}, ${Math.abs(lon).toFixed(4)}° ${lon < 0 ? 'W' : 'E'}</a>`;
 
-function drawer({ icon, tab, title, sub, kind, root, items = [], body = '', extra = '' }) {
+function drawer({ icon, tab, title, sub, kind, root, items = [], body = '' }) {
   if (!items.length && !body) return '';
   const pic = g => {
     if (!g.src) return g.placeholder ? '<div class="log-empty">Photo to come</div>' : '';
@@ -43,7 +43,7 @@ function drawer({ icon, tab, title, sub, kind, root, items = [], body = '', extr
     return `<button type="button" class="log-open" data-src="${root}${esc(g.src)}" aria-label="View larger: ${esc(g.alt || g.title || g.caption)}"><img src="${root}${esc(g.thumb || (clip ? g.poster : g.src))}" alt="" loading="lazy"${g.pos ? ` style="object-position:${esc(g.pos)}"` : ""}>${clip ? '<span class="log-play" aria-hidden="true"></span>' : ''}</button>`;
   };
   return `
-  <button type="button" class="log-tab log-tab--${kind}" aria-haspopup="dialog" data-log-open><span class="log-icon" aria-hidden="true">${icon}</span><span class="log-label">${tab}</span>${extra}</button>
+  <button type="button" class="log-tab log-tab--${kind}" aria-haspopup="dialog" data-log-open>${icon ? `<span class="log-icon" aria-hidden="true">${icon}</span>` : ''}<span class="log-label">${tab}</span></button>
   <dialog class="log-drawer log-drawer--${kind}" aria-labelledby="log-title">
     <div class="log-head">
       <div><h2 id="log-title">${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div>
@@ -110,9 +110,7 @@ const beyond = ({ tank, film }) => `
 
 // The homepage is hand-written; only the part between its drawer markers is generated
 const home = (html, it) => html.replace(/(<!-- drawer:start[^>]*-->)[\s\S]*?(\s*<!-- drawer:end -->)/, (m, a, b) => a + drawer({
-  icon: `<span data-cycle="${it.emoji.join(' ')}">${it.emoji[0]}</span>`,
   tab: 'beyond the nuts and bolts', title: 'beyond the nuts and bolts', kind: 'plain', root: '', body: beyond(it),
-  extra: `<span class="montage" aria-hidden="true" data-shots="${[...it.tank.photos, ...it.film.photos].map(g => small(g.src)).join(' ')}"><svg width="0" height="0"><filter id="reel-blur" x="0" y="-5%" width="100%" height="110%"><feGaussianBlur stdDeviation="0 0"/></filter></svg><span class="montage-reel"></span></span>`,
 }).trimEnd() + b);
 
 function page(p) {

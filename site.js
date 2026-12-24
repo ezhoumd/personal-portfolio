@@ -61,14 +61,6 @@
       }
       drawer.showModal();
     }));
-    // The homepage tab flips through the emoji of everything inside it
-    const face = document.querySelector('[data-cycle]'), faces = face?.dataset.cycle.split(' ').filter(Boolean) || [];
-    let turn = 0;
-    if (faces.length > 1 && !calm) setInterval(() => {
-      if (document.hidden || drawer.open) return;
-      face.textContent = faces[++turn % faces.length];
-      face.animate([{ transform: 'scale(0.3) rotate(-40deg)' }, { transform: 'scale(1.25) rotate(8deg)', offset: 0.6 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
-    }, 1800);
     list.addEventListener('click', e => {
       const b = e.target.closest('.log-open');
       if (b) { show(shots.indexOf(b)); view.showModal(); }

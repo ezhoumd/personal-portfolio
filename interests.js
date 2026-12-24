@@ -9,8 +9,6 @@
 
      { src: 'images/web/else/x.jpg', alt: 'What it shows', at: [lat, lon] }
 
-   Hovering the homepage tab scrolls through them.
-
    Each needs a small copy beside it named x-s.jpg. `at` prints the coordinates
    as the caption, linked to a map; `title` and `caption` print text instead.
    `alt` isn't shown: it describes the photo for screen readers. `pos` moves
@@ -19,7 +17,6 @@
 const e = n => `images/web/else/${n}.jpg`;
 
 module.exports = {
-  emoji: ['🐠', '📷'],
   tank: {
     title: 'Planted fish tank',      // for screen readers; the pixel tank stands in for it
     photos: [

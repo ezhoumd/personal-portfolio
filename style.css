@@ -2351,8 +2351,6 @@ cad-viewer:fullscreen .cad-stage { flex: 1; aspect-ratio: auto; }
 .log-tab:hover { padding-right: 22px; background: #8F3F22; }
 .log-tab--plain { background: #35634B; }
 .log-tab--plain:hover { background: #2A503C; }
-.log-tab--plain .log-icon { width: 38px; height: 38px; border-radius: 50%; background: #FBF6EA; color: #35634B; font-size: 1.3rem; line-height: 1; }
-.log-tab--plain .log-icon span { display: block; }
 .log-inline {
   display: inline-flex;
   align-items: center;
@@ -2473,13 +2471,6 @@ html:has(.log-drawer[open]) { overflow: hidden; }
 .log-drawer--plain .log-list { margin: 0; padding: 0; border: 0; }
 .log-drawer--plain ul { list-style: none; }
 
-/* The photo reel shown while hovering the tab */
-.montage { position: absolute; right: calc(100% + 22px); top: 50%; width: 270px; aspect-ratio: 4 / 3; overflow: hidden; border: 6px solid #FFFDF8; border-radius: 12px; background: #FFFDF8; box-shadow: 0 12px 30px rgba(20, 27, 33, 0.3); opacity: 0; transform: translateY(-50%) translateX(10px); transition: opacity 0.25s, transform 0.25s; pointer-events: none; }
-.montage.is-on { opacity: 1; transform: translateY(-50%); }
-.montage svg { position: absolute; }
-.montage-reel { display: block; height: 100%; filter: url(#reel-blur); will-change: transform; }
-.montage-reel > * { display: block; width: 100%; height: 100%; object-fit: cover; }
-
 /* The tank fills the first screen; the camera peeks out below it */
 .tank { display: flex; flex-direction: column; min-height: calc(100dvh - var(--head) - 60px); }
 .tank-glass { position: relative; flex: 1; min-height: 250px; overflow: hidden; background: #C2DDA9; }
@@ -2552,9 +2543,7 @@ html:has(.log-drawer[open]) { overflow: hidden; }
   .log-tab:hover { padding-right: 20px; }
   .log-label { writing-mode: horizontal-tb; }
   /* On the homepage it sits under the profile card, clear of the "Check out my projects!" pill */
-  .log-tab--plain, .log-tab--plain:hover { position: relative; right: auto; bottom: auto; z-index: 5; justify-self: center; align-self: center; padding: 8px 20px 8px 8px; }
-  .montage { right: auto; left: 50%; top: auto; bottom: calc(100% + 14px); transform: translateX(-50%) translateY(10px); }
-  .montage.is-on { transform: translateX(-50%); }
+  .log-tab--plain, .log-tab--plain:hover { position: relative; right: auto; bottom: auto; z-index: 5; justify-self: center; align-self: center; padding: 13px 20px; }
 }
 @media (max-width: 600px) {
   .log-drawer, .log-drawer--plain { width: 100vw; border-left: 0; }
