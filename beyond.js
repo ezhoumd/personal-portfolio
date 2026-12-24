@@ -1,6 +1,6 @@
 /* ================================================================
    beyond.js — the "beyond the nuts and bolts" drawer on the homepage:
-   the photo montage on the tab, the pixel fish tank, and the camera
+   the photo reel on the tab, the pixel fish tank, and the camera
    that flashes and feeds out a roll of film as you scroll down.
    (site.js opens and closes the drawer and shows photos full size.)
 ================================================================ */
@@ -9,45 +9,42 @@
   if (!tab || !drawer) return;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // --- Hovering the tab flicks through the photos ---
-  // 260 ms a photo is quick but stays under the flashing-content limit
+  // --- Hovering the tab: photos scroll past in an endless loop, picking up speed ---
+  // The top speed of six a second is as fast as it can be without breaking the
+  // flashing-content limit.
   const box = tab.querySelector('.montage');
   if (box && !calm) {
-    // A pile of the last three photos, with emoji and paper shapes stuck to the top one
-    const SHAPES = ['M12 1l3 7 8 .6-6 5 2 7.9-7-4.3-7 4.3 2-7.9-6-5 8-.6z', 'M1 12c3-8 5-8 7 0s4 8 7 0 4-8 8-2', 'M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4', 'M12 21C2 14 2 5 8 5c3 0 4 3 4 3s1-3 4-3c6 0 6 9-4 16z'];
-    const TINTS = ['#E2653A', '#2F8F6B', '#3B87B5', '#E5A81F'];
-    let ready, timer, n = 0;
-    const load = () => {
-      ready = [];
-      box.dataset.shots.split(' ').forEach(s => {
-        const [src, pop] = s.split('|'), im = new Image();
-        im.alt = '';
-        im.src = src;
-        im.decode().then(() => { ready.push([im, pop]); }, () => {});
-      });
-    };
-    const sticker = (at, html, turn) => {
-      const el = document.createElement('span');
-      el.className = `montage-sticker montage-sticker--${at}`;
-      el.innerHTML = html;
-      el.animate([{ transform: `rotate(${turn - 50}deg) scale(0.2)` }, { transform: `rotate(${turn + 10}deg) scale(1.25)`, offset: 0.6 }, { transform: `rotate(${turn}deg)` }], { duration: 230, easing: 'ease-out', fill: 'both' });
-      return el;
-    };
-    const next = () => {
-      if (!ready.length) return;
-      const [im, pop] = ready[n++ % ready.length], turn = (n * 37 % 15) - 7;
-      const shape = k => `<svg viewBox="0 0 24 24" fill="${k % 4 === 0 || k % 4 === 3 ? TINTS[k % 4] : 'none'}" stroke="${TINTS[(n + k) % 4]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${SHAPES[k % 4]}"/></svg>`;
-      im.style.rotate = `${turn}deg`;
-      box.querySelectorAll('.montage-sticker').forEach(e => e.remove());
-      box.append(im);                                                                  // appending again moves it to the top
-      while (box.children.length > 3) box.firstElementChild.remove();
-      im.animate([{ transform: `translate(${n % 2 ? 40 : -40}px, 26px) scale(0.86)` }, { transform: 'none' }], { duration: 170, easing: 'cubic-bezier(0.2, 1.4, 0.5, 1)' });
-      const [a, b] = [...new Intl.Segmenter().segment(pop)].map(x => x.segment);
-      box.append(sticker('tl', a || '⭐', -14), sticker('br', b || a || '⭐', 12), sticker('tr', shape(n), 10), sticker('bl', shape(n + 2), -10));
+    const SLOW = 0.8, FAST = 6, RAMP = 2.8;
+    const reel = box.querySelector('.montage-reel'), blur = box.querySelector('feGaussianBlur');
+    let all, at = 0, go = 0;
+    const load = () => Promise.all(box.dataset.shots.split(' ').map(src => {
+      const im = new Image();
+      im.alt = '';
+      im.src = src;
+      return im.decode().then(() => im, () => null);
+    })).then(l => {
+      const pics = l.filter(Boolean);
+      if (pics.length) reel.replaceChildren(...pics, pics[0].cloneNode());             // the first again at the end hides the join
+      return pics.length;
+    });
+    const start = async () => {
+      const me = ++go, count = await (all ??= load());
+      if (me !== go || !count) return;
       box.classList.add('is-on');
+      const t0 = performance.now();
+      let last = t0;
+      const step = now => {
+        if (me !== go) return;
+        const k = Math.max(0, Math.min(1, (now - t0) / 1000 / RAMP));
+        at = (at + (SLOW + (FAST - SLOW) * k * k) * Math.max(0, Math.min(0.1, (now - last) / 1000))) % count;
+        last = now;
+        reel.style.transform = `translateY(${-at * 100}%)`;
+        if (k < 1 || blur.dataset.k !== '1') { blur.setAttribute('stdDeviation', `0 ${(k * k * 3.5).toFixed(1)}`); blur.dataset.k = k; }
+        requestAnimationFrame(step);
+      };
+      step(t0);
     };
-    const start = () => { if (!ready) load(); clearInterval(timer); next(); timer = setInterval(next, 260); };
-    const stop = () => { clearInterval(timer); box.classList.remove('is-on'); };
+    const stop = () => { go++; box.classList.remove('is-on'); };
     tab.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') start(); });
     tab.addEventListener('pointerleave', stop);
     tab.addEventListener('focus', () => { if (tab.matches(':focus-visible') && !drawer.open) start(); });

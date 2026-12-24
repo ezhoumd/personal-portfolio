@@ -16,7 +16,7 @@ const path = require('path');
 const PROJECTS = require('./projects.js');
 
 const SITE = 'Ethan Zhou';
-const CSS_VERSION = 108;
+const CSS_VERSION = 111;
 
 const esc = s => String(s).replace(/[&<>"]/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -90,8 +90,6 @@ const CAMERA = `
             <g class="cam-burst"><path fill="#FFFFFF" d="M24 4h4v48h-4zM2 26h48v4H2zM14 16h24v24H14z"/></g>
           </svg>`;
 
-// Rough paper edges for the photo cards, three so neighbours don't match
-const WORN = `<svg class="worn" width="0" height="0" aria-hidden="true">${[3, 11, 27].map((seed, i) => `<filter id="worn-${i + 1}" x="-6%" y="-6%" width="112%" height="112%"><feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="4" seed="${seed}"/><feDisplacementMap in="SourceGraphic" scale="3" xChannelSelector="R" yChannelSelector="G"/></filter>`).join('')}</svg>`;
 const pin = g => `
           <li class="log-item">${photo(g)}${g.title ? `<h3 class="log-date">${esc(g.title)}</h3>` : ''}${g.at || g.caption ? `<p class="log-caption">${g.at ? coords(g.at) : esc(g.caption)}</p>` : ''}</li>`;
 const beyond = ({ tank, film }) => `
@@ -114,7 +112,7 @@ const beyond = ({ tank, film }) => `
 const home = (html, it) => html.replace(/(<!-- drawer:start[^>]*-->)[\s\S]*?(\s*<!-- drawer:end -->)/, (m, a, b) => a + drawer({
   icon: `<span data-cycle="${it.emoji.join(' ')}">${it.emoji[0]}</span>`,
   tab: 'beyond the nuts and bolts', title: 'beyond the nuts and bolts', kind: 'plain', root: '', body: beyond(it),
-  extra: `<span class="montage" aria-hidden="true" data-shots="${[...it.tank.photos, ...it.film.photos].map(g => `${small(g.src)}|${g.pop || ''}`).join(' ')}"></span>${WORN}`,
+  extra: `<span class="montage" aria-hidden="true" data-shots="${[...it.tank.photos, ...it.film.photos].map(g => small(g.src)).join(' ')}"><svg width="0" height="0"><filter id="reel-blur" x="0" y="-5%" width="100%" height="110%"><feGaussianBlur stdDeviation="0 0"/></filter></svg><span class="montage-reel"></span></span>`,
 }).trimEnd() + b);
 
 function page(p) {

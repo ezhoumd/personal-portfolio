@@ -2473,17 +2473,12 @@ html:has(.log-drawer[open]) { overflow: hidden; }
 .log-drawer--plain .log-list { margin: 0; padding: 0; border: 0; }
 .log-drawer--plain ul { list-style: none; }
 
-/* The tab's hover montage */
-.montage { position: absolute; right: calc(100% + 22px); top: 50%; width: 270px; aspect-ratio: 4 / 3; opacity: 0; transform: translateY(-50%) scale(0.9); transition: opacity 0.18s, transform 0.18s; pointer-events: none; }
+/* The photo reel shown while hovering the tab */
+.montage { position: absolute; right: calc(100% + 22px); top: 50%; width: 270px; aspect-ratio: 4 / 3; overflow: hidden; border: 6px solid #FFFDF8; border-radius: 12px; background: #FFFDF8; box-shadow: 0 12px 30px rgba(20, 27, 33, 0.3); opacity: 0; transform: translateY(-50%) translateX(10px); transition: opacity 0.25s, transform 0.25s; pointer-events: none; }
 .montage.is-on { opacity: 1; transform: translateY(-50%); }
-.montage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 9px solid #FBF5E6; border-bottom-width: 24px; box-shadow: 0 8px 22px rgba(20, 27, 33, 0.35); }
-.montage-sticker { position: absolute; z-index: 1; display: grid; place-items: center; width: 56px; height: 56px; font-size: 2.7rem; line-height: 1; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 3px 4px rgba(20, 27, 33, 0.35)); }
-.montage-sticker svg { width: 44px; height: 44px; }
-.montage-sticker--tl { left: -26px; top: -26px; }
-.montage-sticker--tr { right: -22px; top: -24px; }
-.montage-sticker--bl { left: -22px; bottom: -20px; }
-.montage-sticker--br { right: -24px; bottom: -22px; }
-.worn { position: absolute; }
+.montage svg { position: absolute; }
+.montage-reel { display: block; height: 100%; filter: url(#reel-blur); will-change: transform; }
+.montage-reel > * { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* The tank fills the first screen; the camera peeks out below it */
 .tank { display: flex; flex-direction: column; min-height: calc(100dvh - var(--head) - 60px); }
@@ -2497,42 +2492,21 @@ html:has(.log-drawer[open]) { overflow: hidden; }
   --tint: #F3D3C4;
   margin: 0;
   padding: 10px 10px 16px;
-  isolation: isolate;
+  border-radius: 6px;
+  background: #FFFDF8;
   color: #22303A;
+  box-shadow: 0 6px 18px rgba(34, 48, 58, 0.2);
   transform: rotate(var(--tilt));
-  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.25s;
 }
-/* The card itself: rough-edged, yellowed paper with a crease and a thumbed corner */
-.pins .log-item::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(var(--crease, 118deg), transparent 49.6%, rgba(120, 92, 54, 0.22) 49.9%, rgba(255, 255, 255, 0.9) 50.3%, transparent 50.8%) 100% 100% / 74px 60px no-repeat,
-    radial-gradient(60px 46px at 0 100%, rgba(166, 124, 66, 0.26), transparent 70%),
-    radial-gradient(80px 50px at 100% 0, rgba(166, 124, 66, 0.2), transparent 70%),
-    linear-gradient(90deg, rgba(150, 112, 60, 0.24), transparent 7%, transparent 94%, rgba(150, 112, 60, 0.2)),
-    #FBF5E6;
-  box-shadow: 0 5px 14px rgba(34, 48, 58, 0.3);
-  filter: url(#worn-1);
-  pointer-events: none;
-}
-.pins .log-item:nth-child(3n + 2)::after { --crease: 132deg; filter: url(#worn-2); }
-.pins .log-item:nth-child(3n)::after { --crease: 104deg; filter: url(#worn-3); }
-/* ragged edge around the photo, with faded light along its borders */
-.pins .log-open::after { content: ''; position: absolute; inset: -18px; border: 22px solid #FBF5E6; box-shadow: inset 0 0 14px 2px rgba(244, 226, 188, 0.55); filter: url(#worn-2); pointer-events: none; }
-.pins .log-item:nth-child(even) .log-open::after { filter: url(#worn-3); }
 .pins .log-item:nth-child(even) { --tilt: 2deg; }
 .pins .log-item:nth-child(3n) { --tilt: 1.5deg; }
 .pins .log-item:nth-child(4n + 2) { --tint: #C9E3D3; }
 .pins .log-item:nth-child(4n + 3) { --tint: #C5DFEA; }
 .pins .log-item:nth-child(4n) { --tint: #F2E0A6; }
-.pins .log-item:is(:hover, :focus-within) { transform: rotate(0) scale(1.05); z-index: 1; }
+.pins .log-item:is(:hover, :focus-within) { transform: rotate(0) scale(1.05); box-shadow: 0 14px 32px rgba(34, 48, 58, 0.3); z-index: 1; }
 .pins .log-item::before { left: 50%; top: -11px; width: 74px; height: 22px; margin-left: -37px; border-radius: 2px; background: var(--tint); opacity: 0.9; box-shadow: none; transform: rotate(-3deg); }
-.pins .log-open { border-radius: 0; }
-.pins .log-open { background: none; }
-.pins .log-open img { filter: sepia(0.12) contrast(0.97); clip-path: inset(3px); }
+.pins .log-open { border-radius: 4px; }
 .pins .log-open img { display: block; aspect-ratio: 4 / 3; min-height: 0; }
 .pins .log-date { margin: 12px 4px 0; font: 400 1.05rem/1.25 'DM Serif Display', serif; }
 .pins .log-caption { margin: 2px 4px 0; color: #4C6673; font-size: 0.88rem; }
@@ -2579,7 +2553,7 @@ html:has(.log-drawer[open]) { overflow: hidden; }
   .log-label { writing-mode: horizontal-tb; }
   /* On the homepage it sits under the profile card, clear of the "Check out my projects!" pill */
   .log-tab--plain, .log-tab--plain:hover { position: relative; right: auto; bottom: auto; z-index: 5; justify-self: center; align-self: center; padding: 8px 20px 8px 8px; }
-  .montage { right: auto; left: 50%; top: auto; bottom: calc(100% + 14px); transform: translateX(-50%) scale(0.9); }
+  .montage { right: auto; left: 50%; top: auto; bottom: calc(100% + 14px); transform: translateX(-50%) translateY(10px); }
   .montage.is-on { transform: translateX(-50%); }
 }
 @media (max-width: 600px) {
