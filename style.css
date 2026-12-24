@@ -2466,55 +2466,111 @@ html:has(.log-drawer[open]) { overflow: hidden; }
 .log-step[data-step="-1"] { grid-column: 1; }
 .log-step[data-step="1"] { grid-column: 3; }
 
-/* "What else I'm into" is a pinboard: tilted cards that drop in one by one */
-.log-drawer--plain { width: min(600px, 100vw); }
-.log-drawer--plain .log-head h2 { font-family: 'DM Serif Display', serif; font-size: 1.9rem; font-weight: 400; }
-.log-drawer--plain .log-list { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 22px; align-items: start; margin: 32px 28px 48px; padding: 0; border: 0; }
-.log-drawer--plain .log-item {
+/* "beyond the nuts and bolts": a pixel fish tank, then a pixel camera */
+.log-drawer--plain { --head: 76px; width: min(600px, 100vw); overflow-x: hidden; }
+.log-drawer--plain .log-head { z-index: 5; height: var(--head); padding: 0 24px; align-items: center; }
+.log-drawer--plain .log-head h2 { font: 400 1.75rem/1.1 'DM Serif Display', serif; }
+.log-drawer--plain .log-list { margin: 0; padding: 0; border: 0; }
+.log-drawer--plain ul { list-style: none; }
+
+/* The tab's hover montage */
+.montage { position: absolute; right: calc(100% + 22px); top: 50%; width: 270px; aspect-ratio: 4 / 3; opacity: 0; transform: translateY(-50%) scale(0.9); transition: opacity 0.18s, transform 0.18s; pointer-events: none; }
+.montage.is-on { opacity: 1; transform: translateY(-50%); }
+.montage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 9px solid #FBF5E6; border-bottom-width: 24px; box-shadow: 0 8px 22px rgba(20, 27, 33, 0.35); }
+.montage-sticker { position: absolute; z-index: 1; display: grid; place-items: center; width: 56px; height: 56px; font-size: 2.7rem; line-height: 1; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 3px 4px rgba(20, 27, 33, 0.35)); }
+.montage-sticker svg { width: 44px; height: 44px; }
+.montage-sticker--tl { left: -26px; top: -26px; }
+.montage-sticker--tr { right: -22px; top: -24px; }
+.montage-sticker--bl { left: -22px; bottom: -20px; }
+.montage-sticker--br { right: -24px; bottom: -22px; }
+.worn { position: absolute; }
+
+/* The tank fills the first screen; the camera peeks out below it */
+.tank { display: flex; flex-direction: column; min-height: calc(100dvh - var(--head) - 60px); }
+.tank-glass { position: relative; flex: 1; min-height: 250px; overflow: hidden; background: #C2DDA9; }
+.tank-glass canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+
+/* Pinboard: tilted photo cards held up with tape */
+.pins { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 22px; align-items: start; padding: 34px 28px 36px; }
+.pins .log-item {
   --tilt: -2.5deg;
   --tint: #F3D3C4;
-  display: flex;
-  flex-direction: column;
   margin: 0;
   padding: 10px 10px 16px;
-  border-radius: 6px;
-  background: #FFFDF8;
+  isolation: isolate;
   color: #22303A;
-  box-shadow: 0 6px 18px rgba(34, 48, 58, 0.2);
   transform: rotate(var(--tilt));
-  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.25s;
-  animation: pin-drop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
-.log-drawer--plain .log-item:nth-child(even) { --tilt: 2deg; margin-top: 26px; }
-.log-drawer--plain .log-item:nth-child(3n) { --tilt: 1.5deg; }
-.log-drawer--plain .log-item:nth-child(4n + 2) { --tint: #C9E3D3; }
-.log-drawer--plain .log-item:nth-child(4n + 3) { --tint: #C5DFEA; }
-.log-drawer--plain .log-item:nth-child(4n) { --tint: #F2E0A6; }
-.log-drawer--plain .log-item:nth-child(2) { animation-delay: 0.08s; }
-.log-drawer--plain .log-item:nth-child(3) { animation-delay: 0.16s; }
-.log-drawer--plain .log-item:nth-child(4) { animation-delay: 0.24s; }
-.log-drawer--plain .log-item:nth-child(5) { animation-delay: 0.32s; }
-.log-drawer--plain .log-item:nth-child(n + 6) { animation-delay: 0.4s; }
-.log-drawer--plain .log-item:is(:hover, :focus-within) { transform: rotate(0) scale(1.05); box-shadow: 0 14px 32px rgba(34, 48, 58, 0.3); z-index: 1; }
-/* a strip of tape */
-.log-drawer--plain .log-item::before { left: 50%; top: -11px; width: 74px; height: 22px; margin-left: -37px; border-radius: 2px; background: var(--tint); opacity: 0.9; box-shadow: none; transform: rotate(-3deg); }
-.log-drawer--plain :is(.log-open, .log-sticker, .log-empty) { order: -1; border-radius: 4px; }
-.log-drawer--plain .log-open img { aspect-ratio: 4 / 3; }
-.log-sticker { display: grid; place-items: center; aspect-ratio: 1; background: var(--tint); font-size: 5rem; line-height: 1; transition: font-size 0.25s; }
-.log-item:hover .log-sticker { font-size: 5.8rem; }
-.log-badge { position: absolute; top: 2px; right: 2px; font-size: 2rem; line-height: 1; transform: rotate(12deg); }
-.log-drawer--plain .log-date { margin: 14px 4px 2px; font: 400 1.25rem 'DM Serif Display', serif; }
-.log-drawer--plain .log-caption { margin: 0 4px; color: #4C6673; font-size: 0.88rem; }
-.log-group { grid-column: 1 / -1; }
-.log-group:not(:first-child) { margin-top: 22px; padding-top: 28px; border-top: 1px solid var(--border); }
-.log-group h3 { font: 400 1.5rem 'DM Serif Display', serif; }
-.log-group p { color: var(--muted); font-size: 0.92rem; }
-.log-drawer--plain .log-open ~ .log-caption, .log-drawer--plain .log-date { overflow-wrap: anywhere; }
-.log-drawer--plain .log-item:has(.log-open) .log-date { font-size: 1.05rem; line-height: 1.25; }
-.log-coords { font: 500 0.78rem ui-monospace, SFMono-Regular, Menlo, monospace; color: #35634B; text-decoration: underline; text-decoration-color: rgba(53, 99, 75, 0.35); text-underline-offset: 3px; }
-.log-drawer--plain .log-open:not(.log-date ~ *) ~ .log-caption { margin-top: 12px; }
-.log-coords:hover { text-decoration-color: currentColor; }
+/* The card itself: rough-edged, yellowed paper with a crease and a thumbed corner */
+.pins .log-item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(var(--crease, 118deg), transparent 49.6%, rgba(120, 92, 54, 0.22) 49.9%, rgba(255, 255, 255, 0.9) 50.3%, transparent 50.8%) 100% 100% / 74px 60px no-repeat,
+    radial-gradient(60px 46px at 0 100%, rgba(166, 124, 66, 0.26), transparent 70%),
+    radial-gradient(80px 50px at 100% 0, rgba(166, 124, 66, 0.2), transparent 70%),
+    linear-gradient(90deg, rgba(150, 112, 60, 0.24), transparent 7%, transparent 94%, rgba(150, 112, 60, 0.2)),
+    #FBF5E6;
+  box-shadow: 0 5px 14px rgba(34, 48, 58, 0.3);
+  filter: url(#worn-1);
+  pointer-events: none;
+}
+.pins .log-item:nth-child(3n + 2)::after { --crease: 132deg; filter: url(#worn-2); }
+.pins .log-item:nth-child(3n)::after { --crease: 104deg; filter: url(#worn-3); }
+/* ragged edge around the photo, with faded light along its borders */
+.pins .log-open::after { content: ''; position: absolute; inset: -18px; border: 22px solid #FBF5E6; box-shadow: inset 0 0 14px 2px rgba(244, 226, 188, 0.55); filter: url(#worn-2); pointer-events: none; }
+.pins .log-item:nth-child(even) .log-open::after { filter: url(#worn-3); }
+.pins .log-item:nth-child(even) { --tilt: 2deg; }
+.pins .log-item:nth-child(3n) { --tilt: 1.5deg; }
+.pins .log-item:nth-child(4n + 2) { --tint: #C9E3D3; }
+.pins .log-item:nth-child(4n + 3) { --tint: #C5DFEA; }
+.pins .log-item:nth-child(4n) { --tint: #F2E0A6; }
+.pins .log-item:is(:hover, :focus-within) { transform: rotate(0) scale(1.05); z-index: 1; }
+.pins .log-item::before { left: 50%; top: -11px; width: 74px; height: 22px; margin-left: -37px; border-radius: 2px; background: var(--tint); opacity: 0.9; box-shadow: none; transform: rotate(-3deg); }
+.pins .log-open { border-radius: 0; }
+.pins .log-open { background: none; }
+.pins .log-open img { filter: sepia(0.12) contrast(0.97); clip-path: inset(3px); }
+.pins .log-open img { display: block; aspect-ratio: 4 / 3; min-height: 0; }
+.pins .log-date { margin: 12px 4px 0; font: 400 1.05rem/1.25 'DM Serif Display', serif; }
+.pins .log-caption { margin: 2px 4px 0; color: #4C6673; font-size: 0.88rem; }
+.pins .log-open + .log-caption { margin-top: 12px; }
+.pins--wide { padding-top: 40px; }
+.pins--wide .log-item:nth-child(even) { margin-top: 26px; }
+.pins--wide .log-item:not(.is-in) { opacity: 0; }
+.pins--wide .is-in { animation: pin-drop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) backwards; }
+.pins--wide .is-in:nth-child(even) { animation-delay: 0.08s; }
 @keyframes pin-drop { from { opacity: 0; transform: translateY(-40px) rotate(12deg) scale(1.15); } }
+.log-coords { font: 500 0.78rem ui-monospace, SFMono-Regular, Menlo, monospace; color: #35634B; text-decoration: underline; text-decoration-color: rgba(53, 99, 75, 0.35); text-underline-offset: 3px; }
+.log-coords:hover { text-decoration-color: currentColor; }
+.gear { padding: 6px 28px 40px; color: var(--muted); font: 500 0.82rem ui-monospace, SFMono-Regular, Menlo, monospace; text-align: center; }
+
+/* The camera stays in view while film feeds out of its side */
+.film-cam { --cam: 148px; position: sticky; top: var(--head); z-index: 3; display: flex; align-items: center; padding: 14px 0 14px 28px; background: var(--card); border-bottom: 1px solid var(--border); }
+.cam { position: relative; z-index: 1; flex: none; width: var(--cam); aspect-ratio: 148 / 100; overflow: visible; }
+.cam g { transform-box: view-box; }
+.cam-lever { transform-origin: 118px 14px; }
+.cam-burst { transform-origin: 26px 28px; opacity: 0; filter: drop-shadow(0 0 10px #FFE9A8); }
+.film-path { position: relative; flex: 1; min-width: 0; height: 64px; margin: 20px 0 0 calc(var(--cam) * -0.08); overflow: hidden; }
+.film {
+  --hole: linear-gradient(90deg, transparent 3px, var(--card) 3px 8px, transparent 8px);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 6px;
+  width: max-content;
+  height: 100%;
+  padding: 11px 26px 11px 6px;
+  background: var(--hole) 0 3px / 11px 5px repeat-x, var(--hole) 0 calc(100% - 3px) / 11px 5px repeat-x, #1B1613;
+  transform: translateX(-100%);
+}
+.film img { flex: none; width: 72px; height: 42px; object-fit: cover; border-radius: 2px; }
+.film-roll { position: absolute; left: -15px; top: 0; width: 30px; height: 100%; border-radius: 6px / 50%; background: linear-gradient(90deg, #0B0908, #4A3D33 38%, #6B594A 50%, #2A211B 75%, #0B0908); opacity: 0; }
+@media (max-height: 640px) { .film-cam { position: static; } }
 
 /* No spare room at the side: the tab becomes a button in the corner */
 @media (max-width: 1240px) {
@@ -2522,17 +2578,28 @@ html:has(.log-drawer[open]) { overflow: hidden; }
   .log-tab:hover { padding-right: 20px; }
   .log-label { writing-mode: horizontal-tb; }
   /* On the homepage it sits under the profile card, clear of the "Check out my projects!" pill */
-  .log-tab--plain, .log-tab--plain:hover { position: static; justify-self: center; align-self: center; padding: 8px 20px 8px 8px; }
+  .log-tab--plain, .log-tab--plain:hover { position: relative; right: auto; bottom: auto; z-index: 5; justify-self: center; align-self: center; padding: 8px 20px 8px 8px; }
+  .montage { right: auto; left: 50%; top: auto; bottom: calc(100% + 14px); transform: translateX(-50%) scale(0.9); }
+  .montage.is-on { transform: translateX(-50%); }
 }
 @media (max-width: 600px) {
   .log-drawer, .log-drawer--plain { width: 100vw; border-left: 0; }
-  .log-drawer--plain .log-list { gap: 26px 16px; margin: 28px 18px 40px; }
-  .log-sticker { font-size: 4rem; }
+  .log-drawer--plain .log-head { padding: 0 18px; }
+  .log-drawer--plain .log-head h2 { font-size: 1.45rem; }
+  .pins { gap: 26px 16px; padding: 30px 18px 32px; }
+  .pins .log-coords { font-size: 0.72rem; }
+  .pins .log-caption { text-wrap: balance; }
+  .film-cam { --cam: 118px; padding: 12px 0 12px 18px; }
+  .film-path { margin-top: 16px; }
+  .gear { padding-inline: 18px; font-size: 0.74rem; }
   .log-view[open] { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; padding: 70px 12px 20px; }
   .log-view figure { grid-column: 1 / -1; grid-row: 1; }
   .log-step { grid-row: 2; }
   .log-step[data-step="1"] { grid-column: 2; }
   .log-stage :is(img, video) { max-height: calc(100dvh - 230px); }
 }
-@media (prefers-reduced-motion: reduce) { .log-drawer, .log-tab, .log-drawer--plain .log-item { transition: none; animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .log-drawer, .log-tab, .pins .log-item { transition: none; animation: none; }
+  .pins--wide .log-item:not(.is-in) { opacity: 1; }
+}
 @media print { .log-tab { display: none; } }

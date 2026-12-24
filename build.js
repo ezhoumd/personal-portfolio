@@ -16,7 +16,7 @@ const path = require('path');
 const PROJECTS = require('./projects.js');
 
 const SITE = 'Ethan Zhou';
-const CSS_VERSION = 103;
+const CSS_VERSION = 108;
 
 const esc = s => String(s).replace(/[&<>"]/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -30,32 +30,31 @@ const FAVICON =
 const LOG_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.8"/><path d="m21 15-4.5-4.5L6 21"/></svg>';
 
 // A side drawer behind a tab on the right edge: the build log on project pages
-// and "What else I'm into" on the homepage. The entries sit in a <template>, so
+// and "Beyond the nuts and bolts" on the homepage. The entries sit in a <template>, so
 // nothing downloads until it is opened. No items, no drawer.
 // [22.2934, 114.1751] -> 22.2934° N, 114.1751° E, linked to a map
 const coords = ([lat, lon]) => `<a class="log-coords" href="https://www.google.com/maps?q=${lat},${lon}" target="_blank" rel="noopener">${Math.abs(lat).toFixed(4)}° ${lat < 0 ? 'S' : 'N'}, ${Math.abs(lon).toFixed(4)}° ${lon < 0 ? 'W' : 'E'}</a>`;
 
-function drawer({ icon, tab, title, sub, kind, root, items }) {
-  if (!items.length) return '';
+function drawer({ icon, tab, title, sub, kind, root, items = [], body = '', extra = '' }) {
+  if (!items.length && !body) return '';
   const pic = g => {
-    if (!g.src) return g.placeholder ? '<div class="log-empty">Photo to come</div>' : g.emoji ? `<div class="log-sticker" aria-hidden="true">${esc(g.emoji)}</div>` : '';
+    if (!g.src) return g.placeholder ? '<div class="log-empty">Photo to come</div>' : '';
     const clip = /\.mp4$/.test(g.src);
     return `<button type="button" class="log-open" data-src="${root}${esc(g.src)}" aria-label="View larger: ${esc(g.alt || g.title || g.caption)}"><img src="${root}${esc(g.thumb || (clip ? g.poster : g.src))}" alt="" loading="lazy"${g.pos ? ` style="object-position:${esc(g.pos)}"` : ""}>${clip ? '<span class="log-play" aria-hidden="true"></span>' : ''}</button>`;
   };
   return `
-  <button type="button" class="log-tab log-tab--${kind}" aria-haspopup="dialog" data-log-open><span class="log-icon" aria-hidden="true">${icon}</span><span class="log-label">${tab}</span></button>
+  <button type="button" class="log-tab log-tab--${kind}" aria-haspopup="dialog" data-log-open><span class="log-icon" aria-hidden="true">${icon}</span><span class="log-label">${tab}</span>${extra}</button>
   <dialog class="log-drawer log-drawer--${kind}" aria-labelledby="log-title">
     <div class="log-head">
-      <div><h2 id="log-title">${esc(title)}</h2><p>${esc(sub)}</p></div>
+      <div><h2 id="log-title">${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div>
       <button type="button" class="log-x" data-close aria-label="Close">&times;</button>
     </div>
-    <ul class="log-list"></ul>
-    <template>${items.map(g => g.group ? `
-      <li class="log-group"><h3>${g.emoji ? `<span aria-hidden="true">${esc(g.emoji)}</span> ` : ''}${esc(g.title)}</h3><p>${esc(g.caption)}</p></li>` : `
+    ${body ? '<div class="log-list"></div>' : '<ul class="log-list"></ul>'}
+    <template>${body || items.map(g => `
       <li class="log-item">
         ${g.title ? `<h3 class="log-date">${esc(g.title)}</h3>` : ''}
-        ${pic(g)}${g.src && g.emoji ? `<span class="log-badge" aria-hidden="true">${esc(g.emoji)}</span>` : ''}
-        ${g.at || g.caption ? `<p class="log-caption">${g.at ? coords(g.at) : esc(g.caption)}</p>` : ''}
+        ${pic(g)}
+        ${g.caption ? `<p class="log-caption">${esc(g.caption)}</p>` : ''}
       </li>`).join('')}
     </template>
   </dialog>
@@ -68,11 +67,54 @@ function drawer({ icon, tab, title, sub, kind, root, items }) {
 `;
 }
 
+// ---- "Beyond the nuts and bolts" on the homepage (moved by beyond.js) ----
+const small = src => src.replace(/\.jpg$/, '-s.jpg');
+const photo = g => `<button type="button" class="log-open" data-src="${esc(g.src)}" aria-label="View larger: ${esc(g.alt || g.title)}"><img src="${esc(small(g.src))}" alt="" loading="lazy"${g.pos ? ` style="object-position:${esc(g.pos)}"` : ''}></button>`;
+
+// A blocky camera to match the tank: every part sits on a 4-unit grid
+const CAMERA = `
+          <svg class="cam" viewBox="0 0 148 100" shape-rendering="crispEdges" aria-hidden="true">
+            <g class="cam-rewind"><path fill="#8E979C" d="M20 12h20v8H20z"/><path fill="#C9D0D3" d="M20 12h20v4H20z"/></g>
+            <path fill="#5B6469" d="M56 8h36v16H56z"/><path fill="#AEB7BB" d="M60 4h28v4H60zM56 8h36v4H56z"/>
+            <path fill="#AEB7BB" d="M12 20h124v16H12z"/><path fill="#DCE1E3" d="M12 20h124v4H12z"/><path fill="#7D878C" d="M12 32h124v4H12z"/>
+            <path fill="#A84C2B" d="M8 36h132v48H8z"/><path fill="#8A3C20" d="M8 76h132v8H8z"/><path fill="#C4643F" d="M8 36h132v4H8z"/>
+            <path fill="#7D878C" d="M12 84h124v8H12z"/>
+            <path fill="#22303A" d="M16 24h20v12H16z"/><path fill="#FFF6D8" d="M20 24h12v8H20z"/>
+            <path fill="#22303A" d="M64 12h20v8H64z"/><path fill="#7FB9D6" d="M68 12h12v4H68z"/>
+            <path fill="#C9D0D3" d="M60 36h28v4h8v8h4v24h-4v8h-8v4H60v-4h-8v-8h-4V48h4v-8h8z"/>
+            <path fill="#22303A" d="M62 42h24v4h6v6h4v16h-4v6h-6v4H62v-4h-6v-6h-4V52h4v-6h6z"/>
+            <path fill="#35566B" d="M64 50h20v4h4v12h-4v4H64v-4h-4V54h4z"/><path fill="#7FB9D6" d="M64 54h8v4h-4v4h-4z"/>
+            <g class="cam-button"><path fill="#A84C2B" d="M100 12h8v8h-8z"/></g>
+            <g class="cam-lever"><path fill="#5B6469" d="M116 12h28v4h-28z"/><path fill="#DCE1E3" d="M136 8h8v8h-8z"/></g>
+            <path fill="#8E979C" d="M112 12h12v8h-12z"/>
+            <g class="cam-burst"><path fill="#FFFFFF" d="M24 4h4v48h-4zM2 26h48v4H2zM14 16h24v24H14z"/></g>
+          </svg>`;
+
+// Rough paper edges for the photo cards, three so neighbours don't match
+const WORN = `<svg class="worn" width="0" height="0" aria-hidden="true">${[3, 11, 27].map((seed, i) => `<filter id="worn-${i + 1}" x="-6%" y="-6%" width="112%" height="112%"><feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="4" seed="${seed}"/><feDisplacementMap in="SourceGraphic" scale="3" xChannelSelector="R" yChannelSelector="G"/></filter>`).join('')}</svg>`;
+const pin = g => `
+          <li class="log-item">${photo(g)}${g.title ? `<h3 class="log-date">${esc(g.title)}</h3>` : ''}${g.at || g.caption ? `<p class="log-caption">${g.at ? coords(g.at) : esc(g.caption)}</p>` : ''}</li>`;
+const beyond = ({ tank, film }) => `
+      <section class="tank" aria-label="${esc(tank.title)}">
+        <div class="tank-glass"><canvas aria-hidden="true"></canvas></div>
+        <ul class="pins">${tank.photos.map(pin).join('')}
+        </ul>
+      </section>
+      <section class="shots" aria-label="${esc(film.title)}">
+        <div class="film-cam" aria-hidden="true">${CAMERA}
+          <div class="film-path"><div class="film">${film.photos.map(g => `<img src="${esc(small(g.src))}" alt="" loading="lazy">`).join('')}</div><span class="film-roll"></span></div>
+        </div>
+        <ul class="pins pins--wide">${film.photos.map(pin).join('')}
+        </ul>
+        <p class="gear">${esc(film.gear)}</p>
+      </section>
+    `;
+
 // The homepage is hand-written; only the part between its drawer markers is generated
-const home = (html, items) => html.replace(/(<!-- drawer:start[^>]*-->)[\s\S]*?(\s*<!-- drawer:end -->)/, (m, a, b) => a + drawer({
-  icon: `<span data-cycle="${items.map(i => i.emoji).filter(Boolean).map(esc).join(' ')}">${esc((items.find(i => i.emoji) || {}).emoji || '★')}</span>`,
-  tab: 'What else I&rsquo;m into', title: 'What else I’m into', sub: 'Outside of robots and research', kind: 'plain', root: '',
-  items: items.flatMap(i => i.photos ? [{ ...i, group: true }, ...i.photos.map(g => ({ ...g, thumb: g.src.replace(/\.jpg$/, '-s.jpg') }))] : [i]),
+const home = (html, it) => html.replace(/(<!-- drawer:start[^>]*-->)[\s\S]*?(\s*<!-- drawer:end -->)/, (m, a, b) => a + drawer({
+  icon: `<span data-cycle="${it.emoji.join(' ')}">${it.emoji[0]}</span>`,
+  tab: 'beyond the nuts and bolts', title: 'beyond the nuts and bolts', kind: 'plain', root: '', body: beyond(it),
+  extra: `<span class="montage" aria-hidden="true" data-shots="${[...it.tank.photos, ...it.film.photos].map(g => `${small(g.src)}|${g.pop || ''}`).join(' ')}"></span>${WORN}`,
 }).trimEnd() + b);
 
 function page(p) {
